@@ -103,3 +103,11 @@ The docs directory records decisions, risks, exact tests and remaining phases. T
 ### Patch 3 · Verify a correction
 
 Open Engine settings to select an installed Node or scanner executable discovered on PATH. Run an audit to inventory candidate Python and Node test files. To execute reviewed local tests, select the runner and an installed Docker image ID containing its dependencies. Enable watching, correct the failing implementation, and look for the named test under **Now passing**. A remote GitHub scan accepts JUnit evidence for the displayed commit through **Attach test evidence**. The quick syntax results and individual test outcomes appear separately.
+
+## Update in the same folder
+
+Close the running launcher. Double-click **Update-Benchslip.cmd** for the latest GitHub main. To use an offline full Git bundle, drag it onto that updater. Git and Python 3.11+ are required. Updates use fast-forward merges. If tracked files have local edits, review them with git status. Audit history and settings remain in the per-user database.
+
+For an older extracted copy, open PowerShell in the folder containing Start-Benchslip.cmd. Download update_benchslip.py from this release to your temporary directory, then run it there using Python while keeping the project as your current directory. It identifies the old release by its package hash. A checkout made from the original offline bundle can retain its old branch while switching to an equivalent published tree.
+
+Quick, Standard and Release also check OpenAPI 3.0/3.1 JSON path structure and duplicate operation IDs in openapi.json or swagger.json. For npm lockfiles v2/v3 they compare the root dependency declarations to the sibling package.json. These offline checks cover metadata consistency. API requests and dependency installation are separate checks.

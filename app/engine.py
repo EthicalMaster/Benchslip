@@ -35,6 +35,8 @@ IGNORE = {
 }
 SUFFIX = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx"}
 MARKERS = {
+    "openapi.json",
+    "swagger.json",
     "package.json",
     "Dockerfile",
     "pyproject.toml",
@@ -256,6 +258,8 @@ def run(
         notify("Reading source inventory")
         if files is None:
             files = snapshot(root)
+        from contracts import verify
+        verify(files, add)
         packages = {}
         for path, data in sorted(files.items()):
             if Path(path).name in {"go.mod", "Cargo.toml", "pom.xml"}:
