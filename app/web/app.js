@@ -18,6 +18,7 @@ for (const id of engines) {
   $("engines").append(label);
 }
 async function api(path, data) {
+  if (window.benchslipHosted) return window.benchslipHosted(path, data);
   const opts = {headers: {"X-Benchslip": token}};
   if (data) Object.assign(opts, {method:"POST", body:JSON.stringify(data), headers:{...opts.headers, "Content-Type":"application/json"}});
   let response;
@@ -123,7 +124,7 @@ async function show(id) {
     const issues = rows.filter(row=>!["pass","attested"].includes(row.status));
     if (issues.length) {
       panel.append(node("h3","Needs attention"),evidenceTable(issues));
-      if (issues.some(row=>row.check==="Node syntax" && row.status==="skip")) {
+      if (!window.benchslipHosted && issues.some(row=>row.check==="Node syntax" && row.status==="skip")) {
         panel.append(action("Configure Node",()=>{
           $("node").closest("details").open=true; $("node").focus();
         }));

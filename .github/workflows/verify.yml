@@ -45,3 +45,10 @@ jobs:
         run: |
           export TEST_CHROME="$(command -v google-chrome)"
           "$RUNNER_TEMP/browser-env/bin/python" scripts/browser_smoke.py
+      - name: Verify hosted website assets
+        run: |
+          python hosted/build.py "$RUNNER_TEMP/web-release"
+          cmp hosted/index.html "$RUNNER_TEMP/web-release/index.html"
+          node --check hosted/bridge.js
+          node --check hosted/runner.js
+          node --check hosted/gateway.mjs
