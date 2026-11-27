@@ -25,6 +25,21 @@ def main():
     scan.add_argument("--ruff", help="absolute path to approved Ruff executable")
     scan.add_argument("--bandit", help="approved Bandit executable")
     scan.add_argument("--vulture", help="approved Vulture executable")
+    track = subs.add_parser(
+        "track", help="Refresh a local folder or a public GitHub repository"
+    )
+    track.add_argument("source")
+    track.add_argument(
+        "--suite-image", help="Installed Docker image ID for a reviewed local suite"
+    )
+    track.add_argument("--suite-kind", choices=("python", "node"), default="python")
+    track.add_argument("--watch", action="store_true")
+    track.add_argument("--interval", type=int, default=60)
+    track.add_argument(
+        "--profile", choices=("quick", "standard", "release"), default="quick"
+    )
+    for name in ("node", "ruff", "bandit", "vulture"):
+        track.add_argument("--" + name)
     review = subs.add_parser("review", help="Owner review of an existing release run")
     review.add_argument("id")
     review.add_argument("project", type=Path)
@@ -37,10 +52,20 @@ def main():
         required=True,
         help="Confirm evidence covers this exact source and accept remaining risks",
     )
+    replay = subs.add_parser(
+        "keploy", help="Attach an owner-verified Keploy JUnit export to a run"
+    )
+    replay.add_argument("id")
+    replay.add_argument("--junit", required=True)
+    replay.add_argument(
+        "--snapshot", required=True, help="Confirmed source digest for the replay"
+    )
     export = subs.add_parser("export")
     export.add_argument("id")
     export.add_argument(
-        "--format", choices=("brief", "json", "diff", "sarif", "html"), default="brief"
+        "--format",
+        choices=("brief", "simplicity", "json", "diff", "sarif", "html"),
+        default="brief",
     )
     args = parser.parse_args()
     if args.action in (None, "gui"):
@@ -57,6 +82,38 @@ def main():
         return 0
     if args.action == "plan":
         print(json.dumps(project_plan(args.project), indent=2))
+    elif args.action == "track":
+        import time
+        from tracking import refresh
+
+        if args.interval < 10:
+            raise CoverageError("Use a refresh interval of at least 10 seconds.")
+        first = True
+        while True:
+            try:
+                report = refresh(
+                    args.source,
+                    args.profile,
+                    changed_only=not first,
+                    suite_image=args.suite_image,
+                    suite_kind=args.suite_kind,
+                    **{
+                        k: getattr(args, k)
+                        for k in ("node", "ruff", "bandit", "vulture")
+                    },
+                )
+                if report:
+                    print(json.dumps(report), flush=True)
+                first = False
+                if not args.watch:
+                    return {"eligible": 0, "blocked": 1, "incomplete": 2}[
+                        report["decision"]
+                    ]
+            except (CoverageError, OSError, ValueError, sqlite3.Error) as exc:
+                if not args.watch:
+                    raise
+                print("Refresh failed:", exc, file=sys.stderr, flush=True)
+            time.sleep(args.interval)
     elif args.action == "scan":
         r = run(
             args.project,
@@ -78,6 +135,14 @@ def main():
         r = next((v for v in history if v["id"] == args.id), None)
         if r is None:
             raise CoverageError("Unknown run ID.")
+        if args.action == "keploy":
+            from integrations import attach_keploy
+            from review import read_evidence
+
+            imported = attach_keploy(r, read_evidence(args.junit), args.snapshot)
+            save(imported, None)
+            print(json.dumps(imported, indent=2))
+            return {"eligible": 0, "blocked": 1, "incomplete": 2}[imported["decision"]]
         if args.action == "review":
             from review import reviewed
 
@@ -104,6 +169,10 @@ def main():
             if previous is None:
                 raise CoverageError("No earlier matching run.")
             print(json.dumps(differences(r, previous), indent=2))
+        elif args.format == "simplicity":
+            from integrations import simplicity_prompt
+
+            print(simplicity_prompt(r))
         elif args.format == "sarif":
             print(json.dumps(sarif(r), indent=2))
         elif args.format == "html":

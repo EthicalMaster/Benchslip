@@ -39,6 +39,15 @@ MARKERS = {
     "Dockerfile",
     "pyproject.toml",
     "requirements.txt",
+    "go.mod",
+    "Cargo.toml",
+    "pom.xml",
+    "SKILL.md",
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "uv.lock",
+    "tsconfig.json",
     "compose.yaml",
     "docker-compose.yml",
 }
@@ -120,7 +129,7 @@ def tool_path(value, root, name):
     return str(path)
 
 
-def execute(args, data, work):
+def execute(args, data, work, timeout=8):
     env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
     env.update(HOME=work, TEMP=work, TMP=work, USERPROFILE=work)
     # Input files are bounded before parsing. Drain each output pipe with a hard cap.
@@ -153,7 +162,7 @@ def execute(args, data, work):
             for reader in readers:
                 reader.start()
             try:
-                child.wait(timeout=8)
+                child.wait(timeout=timeout)
             finally:
                 if child.poll() is None:
                     child.kill()
@@ -212,6 +221,7 @@ def run(
     cancelled=lambda: False,
     bandit=None,
     vulture=None,
+    files=None,
 ):
     root = local_path(root).resolve(strict=True)
     if not root.is_dir() or profile not in {"quick", "standard", "release"}:
@@ -244,9 +254,38 @@ def run(
 
     try:
         notify("Reading source inventory")
-        files = snapshot(root)
+        if files is None:
+            files = snapshot(root)
         packages = {}
         for path, data in sorted(files.items()):
+            if Path(path).name in {"go.mod", "Cargo.toml", "pom.xml"}:
+                add(
+                    "Stack coverage",
+                    "skip",
+                    "Native toolchain tests are required for this component.",
+                    path,
+                )
+            if Path(path).name == "SKILL.md":
+                lines = data.decode("utf-8", "replace").splitlines()
+                end = next(
+                    (i for i, line in enumerate(lines[1:], 1) if line == "---"), 0
+                )
+                header = lines[1:end] if lines and lines[0] == "---" else []
+                valid = all(
+                    any(
+                        line.startswith(key + ":") and line.split(":", 1)[1].strip()
+                        for line in header
+                    )
+                    for key in ("name", "description")
+                )
+                add(
+                    "Skill metadata",
+                    "pass" if valid else "skip",
+                    "Found name and description."
+                    if valid
+                    else "Review skill metadata manually.",
+                    path,
+                )
             if Path(path).name == "pyproject.toml":
                 import tomllib
 

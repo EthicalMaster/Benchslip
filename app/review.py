@@ -110,9 +110,16 @@ def reviewed(original, root, junit_file, security_file, deployment_file):
     root = local_path(root).resolve(strict=True)
     if original["profile"] != "release" or original.get("parent"):
         raise CoverageError("Select an original release scan.")
+    files = snapshot(root)
+    if "source_snapshot" in original:
+        from inventory import manifest_digest, local_manifest
+
+        current_snapshot = manifest_digest(local_manifest(root, files))
+    else:
+        current_snapshot = source_digest(files)
     if (
         hashlib.sha256(bytes(root)).hexdigest()[:20] != original["project"]
-        or source_digest(snapshot(root)) != original["snapshot"]
+        or current_snapshot != original["snapshot"]
     ):
         raise CoverageError(
             "Folder or source snapshot differs. Run a new release scan."
