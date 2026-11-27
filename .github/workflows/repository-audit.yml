@@ -1,0 +1,44 @@
+name: Audit a project with Benchslip
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: project
+          persist-credentials: false
+      - name: Fetch verified Benchslip engine
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: EthicalMaster/Benchslip
+          ref: 3e8c990126a4873c378c530ff9b6cd8941ad01f3
+          path: checker
+          persist-credentials: false
+      - name: Run static checks and prepare reports
+        id: audit
+        shell: bash
+        run: |
+          (cd checker && sha256sum --check SHA256SUMS.txt)
+          mkdir results
+          status=0
+          python -I checker/Benchslip.pyz track project --node "$(command -v node)" > results/report.json || status=$?
+          id=$(python -c 'import json; print(json.load(open("results/report.json"))["id"])')
+          python -I checker/Benchslip.pyz export "$id" --format brief > results/correction.txt
+          python -I checker/Benchslip.pyz export "$id" --format html > results/report.html
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          python -c 'import json; r=json.load(open("results/report.json")); print("Benchslip quick audit ·",r["decision"],"·",len(r["checks"]),"checks")' >> "$GITHUB_STEP_SUMMARY"
+      - name: Save audit evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: benchslip-report
+          path: results/
+          if-no-files-found: error
+      - name: Apply audit outcome
+        env:
+          AUDIT_STATUS: ${{ steps.audit.outputs.status }}
+        run: exit "$AUDIT_STATUS"

@@ -52,3 +52,7 @@ jobs:
           node --check hosted/bridge.js
           node --check hosted/runner.js
           node --check hosted/gateway.mjs
+      - name: Audit GitHub and folder fixtures with the hosted WebAssembly engine
+        run: |
+          export TEST_CHROME="$(command -v google-chrome)"
+          "$RUNNER_TEMP/browser-env/bin/python" scripts/hosted_smoke.py

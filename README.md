@@ -14,6 +14,14 @@ Upstream references: [Keploy](https://github.com/keploy/keploy) · [Ponytail](ht
 
 </div>
 
+## Open the web application
+
+[Open Benchslip](https://benchslip-audit-desk.celestialamber2.chatgpt.site/) and sign in with the owner's ChatGPT account. Paste a public GitHub link or choose a local project folder. Browser audits parse Python, JavaScript, JSX and TypeScript syntax. Type checking, framework builds and functional tests require their own evidence. Local folder files are processed in the tab. Reports persist in this browser profile.
+
+Enable watching for a GitHub repository or a folder selected with a supported live directory picker. Browsers with a snapshot-only file picker require you to select the folder again after editing. A new folder selection starts a new baseline. To audit a GitHub project while the site is closed, download the workflow in the dashboard and commit it under that project's `.github/workflows/benchslip.yml`. Each push or pull request produces a GitHub Actions artifact with JSON, HTML and a scoped correction prompt. These CI reports are stored on the target project's workflow run.
+
+
+
 ---
 
 ## Overview

@@ -22,8 +22,10 @@
   function selectFolder(name,handle,files) {
     selection={name,handle,files,id:crypto.randomUUID()};
     source.value=name;
+    document.querySelector("#sourceLabel").textContent="Selected local folder";
     source.readOnly=true;
     useRepo.hidden=false;
+    document.querySelector("#watch").disabled=!handle;
     if(!handle){document.querySelector("#watch").checked=false;document.querySelector("#watch").disabled=true;}
     document.querySelector("#stage").textContent="Folder selected. Files are checked in this browser.";
   }
@@ -39,7 +41,7 @@
   };
   useRepo.onclick=()=>{
     if(active)return;
-    selection=null;document.querySelector("#watch").disabled=false;source.value="";source.readOnly=false;folderFiles.value="";useRepo.hidden=true;source.focus();
+    selection=null;document.querySelector("#sourceLabel").textContent="Public GitHub repository";document.querySelector("#watch").disabled=false;source.value="";source.readOnly=false;folderFiles.value="";useRepo.hidden=true;source.focus();
   };
   async function readFolder(selected,signal) {
     const entries=[];let bytes=0,visited=0;
@@ -122,7 +124,13 @@
     if(path==="engines") return {};
     if(path==="history") return ordered();
     if(path.startsWith("report/")) return store("get",path.slice(7));
-    if(path==="state") return state;
+    if(path==="state") {
+      if(state.state==="idle"){
+        const latest=(await ordered())[0];
+        if(latest && state.state==="idle") state={state:"done",stage:"Last saved report",id:latest.id};
+      }
+      return state;
+    }
     if(path==="cancel"){active?.abort();return {};}
     if(path==="run"){
       if(active) throw Error("An audit is already running.");
@@ -139,6 +147,19 @@
     }
     throw Error("Unknown operation.");
   };
+  document.querySelector("#workflow").onclick=()=>{
+    const sha=location.pathname.split("/")[2];
+    if(!/^[a-f0-9]{40}$/.test(sha))return;
+    const yaml=[
+      "name: Benchslip audit","on: [push, pull_request, workflow_dispatch]",
+      "permissions:","  contents: read","jobs:","  audit:",
+      "    uses: EthicalMaster/Benchslip/.github/workflows/repository-audit.yml@"+sha,
+      ""
+    ].join("\n");
+    const url=URL.createObjectURL(new Blob([yaml],{type:"text/yaml"}));
+    const link=document.createElement("a");link.href=url;link.download="benchslip.yml";link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
   const watch=document.querySelector("#watch");
   watch.checked=localStorage.getItem("benchslip.watch")==="yes";
   watch.onchange=()=>localStorage.setItem("benchslip.watch",watch.checked?"yes":"no");
@@ -148,7 +169,7 @@
     if(active||worker||document.hidden)return;
     try{
       const {sha}=await (await request("/version")).json();
-      if(sha!==location.pathname.split("/")[2] && !document.querySelector("input:focus, select:focus")) location.replace("/v/"+sha+"/");
+      if(!selection && !active && !worker && sha!==location.pathname.split("/")[2] && !document.querySelector("input:focus, select:focus")) location.replace("/v/"+sha+"/");
     }catch{/* Keep the current release available when GitHub is unavailable. */}
   }
   setInterval(update,120000);

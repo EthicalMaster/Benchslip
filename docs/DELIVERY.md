@@ -7,7 +7,7 @@
 
 ## What still requires evidence
 
-The archived 0.1 plans describe a broader native release. This portable release candidate has no signed installer. Clean Windows installation, hosted CI results, Docker execution on a host with Docker installed, and recording/replaying a real instrumented service with Keploy require separate acceptance. This build imports existing Keploy evidence. Go, Java, Rust, full JSX/TypeScript, deployment rehearsals, managed vulnerability databases, accessibility and load tools need external evidence or additional adapters. A detected toolchain with missing coverage leaves the run incomplete. The application cannot certify every GitHub repository.
+The archived 0.1 plans describe a broader native release. This portable release candidate has no signed installer. GitHub Actions exercises Windows and Ubuntu portability, Docker correction and Chrome dashboard flows. Native signed installation and recording/replaying a real instrumented target service with Keploy require separate acceptance. This build imports existing Keploy evidence. Go, Java, Rust, full JSX/TypeScript, deployment rehearsals, managed vulnerability databases, accessibility and load tools need external evidence or additional adapters. A detected toolchain with missing coverage leaves the run incomplete. The application cannot certify every GitHub repository.
 
 ## Recovery
 
@@ -24,3 +24,8 @@ Stop the console to stop the dashboard and watcher. Keep the previous portable f
 ## Verification record
 
 The core passed 28 automated regression tests on Linux using Python 3.12. Chromium opened the packaged dashboard, ran a broken Python fixture, displayed its line-level syntax failure, exported JSON, attached replay evidence, read history, recovered from a missing folder, rejected unauthenticated history access and displayed the custom 404. The troubleshooter fit a 390px viewport. GitHub input measurements and exact revisions are in evidence/upstream-inputs.json.
+
+
+## Hosted edition
+
+The private website follows successful main-branch builds. Its browser integration test runs the actual WebAssembly engine against good and broken sources, downloads JSON, reloads the stored report and audits a selected folder. Public repository monitoring runs while open. A project can opt into unattended checks by committing the workflow offered in the dashboard. Browser syntax coverage includes JavaScript, TypeScript and JSX. Native whole-project type checks, service replay and deployment rehearsal still require the target's own toolchain and evidence.

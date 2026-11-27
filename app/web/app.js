@@ -162,7 +162,7 @@ async function show(id) {
   if (cases.length) panes.Tests.append(evidenceTable(cases));
   const candidates=Object.entries(r.test_files || {}).flatMap(([kind,paths])=>paths.map(path=>kind+" · "+path));
   if (candidates.length) panes.Tests.append(details(candidates.length+" candidate test files", candidates.join("\n")));
-  panes.Tests.append(node("p",r.revision ? "Attach JUnit evidence from revision "+r.revision.slice(0,12)+"." : "Select an installed Docker image and runner in Engine settings to execute a local suite."));
+  panes.Tests.append(node("p",r.revision ? "Attach JUnit evidence from revision "+r.revision.slice(0,12)+"." : window.benchslipHosted ? "Attach JUnit evidence from this folder snapshot." : "Select an installed Docker image and runner in Engine settings to execute a local suite."));
   const changes=panes.Changes;
   changes.append(node("h3",r.previous ? "Changes since previous audit" : "Baseline inventory"));
   for (const name of data.diff?.tests_now_passing || []) changes.append(node("p","Failed → Passed · "+name,"recovered"));
