@@ -1,27 +1,42 @@
-# Benchslip 0.1.0
+# Benchslip
 
-A portable local project checker for trusted Python and plain JavaScript source. Start it when you want a repeatable record of what worked, what failed and what still needs a test. No account, subscription, server, telemetry or automatic installer. The app uses the installed Python runtime. Its scanner binaries are optional, separately installed tools.
+Audit a local project folder or public GitHub repository, compare changes, and export a correction prompt with the failing checks. The desktop launcher opens a private browser dashboard on your own computer. The portable release requires Python 3.11+.
 
-## First run on Windows
+## Start on Windows
 
-1. Extract the whole ZIP into a local folder such as Documents\Benchslip. Keep the checker outside the projects it scans. Use a local, stationary folder and a local temporary directory. Avoid network shares or cloud-synced targets.
-2. Check `py -3 --version`. Use CPython 3.11 or later. The graphical launcher needs Tk. The CLI works without Tk. If you only have the `python` command, substitute it for `py -3`.
-3. Double-click **Start-Benchslip.cmd** or use PowerShell in the extracted folder.
+Extract the package. Double-click **Start-Benchslip.cmd** and keep its console open. Paste your project path or the root URL of a public GitHub repository. Select **Run audit**. Use **Check for changes** to refresh every minute while the dashboard is open. The last source and engine settings are saved locally. Private repositories work through a local checkout.
+
+**Quick** checks source syntax. **Standard** adds the selected Python analysis engines. **Release** also requires functional, security, deployment and owner evidence. The dashboard shows actual counts, file changes, history, check-level evidence, and downloadable reports. Open **Troubleshooter** from any screen. Ctrl+C in the console stops the server.
 
 ```powershell
-py -3 -I .\Benchslip.pyz gui
+py -3 -I .\Benchslip.pyz dashboard
+py -3 -I .\Benchslip.pyz track "C:\Projects\my-app" --watch --interval 60
+py -3 -I .\Benchslip.pyz track https://github.com/DietrichGebert/ponytail
 ```
 
-Choose **Browse** beside Project folder, pick `fixtures\python`, select **Plan**, then **Run checks**. Quick should report eligible for Python syntax. Set Release and rerun to see the outstanding requirements. History shows the last eight saved runs. Cancel stops after an active parser returns. The CLI lists all retained runs. GUI startup and operation on Windows still require validation.
+Local tracking hashes files within the permitted inventory, including styles and assets. Generated directories, most hidden directories, key files and dotenv files are excluded from ancillary tracking. A revision change retriggers GitHub checks against the pinned default-branch archive. Manual runs always retest. Remote requests use HTTPS. The dashboard uses a loopback-only HTTP listener and a per-launch session secret. No account or model service is required.
+
+## Engines and evidence
+
+| Choice | When to use it | What appears in the report |
+|---|---|---|
+| Python, Node, Ruff, Bandit, Vulture | Source syntax and targeted diagnostics | Executed checks with statuses, paths, lines and rule IDs where available |
+| Optional Docker image | Explicitly reviewed local Python unittest or Node fixture suites | Runner exit and discovered count. Supply an installed image ID containing the runner. Only scanner-selected files are staged. |
+| Keploy | Regression testing for an API with recorded test cases | After a replay, export JUnit with an upstream version supporting `keploy report --format junit`. In Results, attach the XML and confirm the snapshot. A new report retains the original and stores the evidence hash and aggregate counts. |
+| Ponytail-inspired review | Keep a proposed repair focused | Expand the simplicity review in Results. It gives the fixing assistant source-grounded constraints and asks it to verify callers and tests. The prompt is advisory. |
+| Playwright | Exercise the dashboard itself | The smoke script covers a real Chromium workflow, export, replay import, history and error recovery. |
+
+Upstream references: https://github.com/keploy/keploy and https://github.com/DietrichGebert/ponytail. Benchslip stores the Keploy report summary, and does not bundle either upstream tool. Actual recording, replay, and coding-agent work run separately. A passing import never clears another missing check. Re-audit after applying a fix.
+
+## Developer verification
 
 ```powershell
-py -3 -I .\Benchslip.pyz plan .\fixtures\python
-py -3 -I .\Benchslip.pyz scan .\fixtures\python
-py -3 -I .\Benchslip.pyz scan .\fixtures\plain-js --node (Get-Command node.exe).Source
+py -3 build.py
+py -3 -m unittest discover -s tests -v
 .\Verify-Windows.ps1
 ```
 
-The PowerShell script runs against bundled synthetic files and adds reports to your local history. If your machine blocks scripts, the individual commands can be run directly. No admin rights or execution-policy change is needed by the CLI.
+For the optional browser smoke, install Playwright in a developer environment, set TEST_CHROME to a local Chromium executable, then run `python scripts/browser_smoke.py`. The ZIP includes an unsigned portable launcher. See docs/DELIVERY.md for release acceptance, limits and recovery.
 
 ## How to read a run
 
@@ -31,7 +46,7 @@ The PowerShell script runs against bundled synthetic files and adds reports to y
 | Standard | Quick plus Ruff, Bandit and Vulture on each Python file. Python tools operate on one file at a time. Vulture uses its 100%-confidence filter and leaves candidates for review. |
 | Release | Standard plus a functional report, external dependency/secret review, build/deployment rehearsal and explicit owner acceptance. |
 
-Any failed required check yields **blocked (exit 1)**. Missing, unsupported, cancelled, manual or errored coverage yields **incomplete (exit 2)** unless a failure already blocks the run. Only satisfied requirements yield **eligible (exit 0)** for the named profile. A quick pass covers the enumerated sources and checks. No project scripts execute. Planning recognizes certain React, Next.js, Vite, FastAPI and Docker markers. TypeScript, JSX and Docker sources encountered in scope produce incomplete coverage. A manifest alone cannot establish that a framework works.
+Any failed required check yields **blocked (exit 1)**. Missing, unsupported, cancelled, manual or errored coverage yields **incomplete (exit 2)** unless a failure already blocks the run. Only satisfied requirements yield **eligible (exit 0)** for the named profile. A quick pass covers the enumerated sources and checks. Static checks parse source. A separately selected local Docker fixture suite executes tests. Planning recognizes certain React, Next.js, Vite, FastAPI and Docker markers. TypeScript, JSX and Docker sources encountered in scope produce incomplete coverage. A manifest alone cannot establish that a framework works.
 
 ## Optional Python checks
 
@@ -63,7 +78,7 @@ Replace RUN_ID with a saved ID. Write exports outside the target. The diff compa
 
 ## Owner-reviewed release evidence
 
-Use `review` only after checking the actual synthetic test environment, the exact target revision (including dependencies and build inputs outside the digest), the applicability of its coverage and the evidence for both reviews. Benchslip never launches the target or submits a deployment. Tests from trusted external runners may supply UTF-8 JUnit with explicit testcases. Missing tests, skips, malformed data and inconsistent counts cannot pass. This supports a limited JUnit dialect.
+Use `review` only after checking the actual synthetic test environment, the exact target revision (including dependencies and build inputs outside the digest), the applicability of its coverage and the evidence for both reviews. The release review reads local evidence and never deploys the project. Tests from trusted external runners may supply UTF-8 JUnit with explicit testcases. Missing tests, skips, malformed data and inconsistent counts cannot pass. This supports a limited JUnit dialect.
 
 Supply two local JSON receipts. Each must contain `category`, the original run's `snapshot`, nonempty `basis` explaining the real review, and `outcome` equal to pass, fail or incomplete. Exact categories are **Dependency and secrets review** and **Build and deployment rehearsal**. See evidence/*-receipt.json for deliberately incomplete examples. The checker saves evidence hashes and classifications. The owner is responsible for verifying receipt provenance. An attestation is labelled separately from scanner execution.
 
@@ -83,4 +98,4 @@ Get-FileHash .\Benchslip.pyz -Algorithm SHA256
 
 Compare the packaged hash with SHA256SUMS.txt. A local rebuild needs the same Python/compression environment for byte identity. Use the ZIP as a side-by-side installation. No patch against QualityGate or Network Copilot is required. To roll back, close Benchslip and launch your earlier tool from its original folder. To uninstall, close it and remove its extracted folder. If you deliberately want to erase its history too, remove only the Benchslip directory under LOCALAPPDATA. Optional scanner environments are managed separately.
 
-The docs directory records decisions, risks, exact tests and remaining phases. The evidence directory holds synthetic examples and the checker's own review. Native Windows, the interactive GUI, hostile target execution, browser navigation, live API capture, container scanning and AI integrations have no release sign-off here.
+The docs directory records decisions, risks, exact tests and remaining phases. The evidence directory holds synthetic examples and the checker's own review. The packaged web dashboard has a Chromium smoke test. Native Windows acceptance, live API capture, container execution and additional tool adapters are open in docs/DELIVERY.md.

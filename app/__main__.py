@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(prog="Benchslip")
     subs = parser.add_subparsers(dest="action")
     subs.add_parser("gui")
+    subs.add_parser("dashboard")
     subs.add_parser("history")
     plan = subs.add_parser("plan")
     plan.add_argument("project", type=Path)
@@ -68,7 +69,12 @@ def main():
         default="brief",
     )
     args = parser.parse_args()
-    if args.action in (None, "gui"):
+    if args.action in (None, "dashboard"):
+        from dashboard import launch
+
+        launch()
+        return 0
+    if args.action == "gui":
         import tkinter
 
         from desktop import launch

@@ -1,3 +1,7 @@
+# 0.2.0-rc1
+
+Two-patch portable release candidate. See docs/DELIVERY.md for auditing, desktop changes, verification and outstanding acceptance.
+
 # Changelog
 
 ## Benchslip 0.1.0 · 27 November 2026

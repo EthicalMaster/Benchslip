@@ -1,3 +1,5 @@
+Portable 0.2.0-rc1 delivery and current acceptance are recorded in [DELIVERY.md](DELIVERY.md). The ledger below records version 0.1.0.
+
 # Verification matrix
 
 Commands below run from the extracted project. The Linux validation used Python 3.12.14, Node 24.22.3, Ruff 0.17.6, Bandit 1.9.4 and Vulture 2.16. Scanner downloads were explicitly approved into a disposable build environment. First PyPI attempt timed out, the retry installed all three. No third-party binaries are redistributed.

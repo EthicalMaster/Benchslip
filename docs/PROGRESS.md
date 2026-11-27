@@ -1,3 +1,5 @@
+Portable 0.2.0-rc1 delivery and current acceptance are recorded in [DELIVERY.md](DELIVERY.md). The ledger below records version 0.1.0.
+
 # Phase ledger · Benchslip 0.1.0
 
 | Phase | Delivered evidence | Outstanding acceptance |
