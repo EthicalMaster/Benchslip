@@ -17,6 +17,8 @@ page = page.replace('Project folder or GitHub URL','Public GitHub repository').r
 page = page.replace('<details><summary>Engine settings','<details hidden><summary>Engine settings')
 page = page.replace('<div id="activity"', '<p id="release"></p><div id="activity"')
 page = page.replace('<details open><summary>GitHub request failed', '<p>Browser audits support public GitHub repositories. History stays in this browser. Use the desktop runner for private folders, native scanners and Docker test suites.</p><details open><summary>GitHub request failed')
+page = page.replace('<form id="setup">', '<div class="actions"><button type="button" id="chooseFolder">Choose local folder</button><input type="file" id="folderFiles" webkitdirectory multiple hidden><button type="button" id="useRepo" hidden>Use GitHub instead</button></div><form id="setup">')
+page = page.replace("Use the desktop runner for private folders, native scanners and Docker test suites.", "Choose a local folder for a private browser audit. Native scanners and Docker suites use the desktop runner.")
 start=page.index('<details><summary>Engine missing')
 end=page.index('</section>',start)
 page=page[:start]+page[end:]

@@ -16,12 +16,64 @@
   }
   const ordered=async()=>(await store("getAll")).map(v=>v.report).sort((a,b)=>b.started.localeCompare(a.started));
   let state={state:"idle",stage:"Ready"}, active, worker;
+  let selection=null;
+  const folderFiles=document.querySelector("#folderFiles"), source=document.querySelector("#source");
+  const useRepo=document.querySelector("#useRepo");
+  function selectFolder(name,handle,files) {
+    selection={name,handle,files,id:crypto.randomUUID()};
+    source.value=name;
+    source.readOnly=true;
+    useRepo.hidden=false;
+    if(!handle){document.querySelector("#watch").checked=false;document.querySelector("#watch").disabled=true;}
+    document.querySelector("#stage").textContent="Folder selected. Files are checked in this browser.";
+  }
+  document.querySelector("#chooseFolder").onclick=async()=>{
+    if(active)return;
+    if (!window.showDirectoryPicker) {folderFiles.click();return;}
+    try {const handle=await showDirectoryPicker({mode:"read"});selectFolder(handle.name,handle,null);}
+    catch(e){if(e.name!=="AbortError")folderFiles.click();}
+  };
+  folderFiles.onchange=()=>{
+    const files=Array.from(folderFiles.files);
+    if(files.length) selectFolder(files[0].webkitRelativePath.split("/")[0],null,files);
+  };
+  useRepo.onclick=()=>{
+    if(active)return;
+    selection=null;document.querySelector("#watch").disabled=false;source.value="";source.readOnly=false;folderFiles.value="";useRepo.hidden=true;source.focus();
+  };
+  async function readFolder(selected,signal) {
+    const entries=[];let bytes=0,visited=0;
+    const ignored=new Set(["node_modules","venv","__pycache__","dist","build","coverage","backups","data","logs","reports"]);
+    const skipDir=n=>ignored.has(n.toLowerCase()) || n.startsWith(".") && n!==".github";
+    function count(){signal.throwIfAborted();if(++visited>30000)throw Error("Folder exceeds 30,000 entries.");}
+    function add(path,file){
+      if(path.split("/").some(p=>!p || p===".." || p==="." || p.includes("\\")))throw Error("Unsupported file path.");
+      const name=file.name.toLowerCase();
+      if(name.startsWith(".env")||/\.(key|pem|p12|pfx)$/.test(name))return;
+      bytes+=file.size;
+      if(file.size>8*1024*1024 || bytes>32*1024*1024 || entries.length>=3000)throw Error("Select a smaller source folder (3,000 files, 8 MiB per file, 32 MiB total).");
+      entries.push({path,file});
+    }
+    async function visit(dir,prefix){
+      for await (const [name,entry] of dir.entries()){
+        count();
+        if(entry.kind==="directory"){if(!skipDir(name))await visit(entry,prefix+name+"/");}
+        else add(prefix+name,await entry.getFile());
+      }
+    }
+    if(selected.handle)await visit(selected.handle,"");
+    else for(const file of selected.files){
+      count();const parts=file.webkitRelativePath.split("/").slice(1);
+      if(!parts.slice(0,-1).some(skipDir))add(parts.join("/"),file);
+    }
+    return entries;
+  }
   async function request(url,signal) {
     const r=await fetch(url,{signal,cache:"no-store"});
     if(!r.ok) throw Error((await r.text()).slice(0,250) || "Request failed");
     return r;
   }
-  async function compute(params,archive,signal) {
+  async function compute(params,archive,signal,files) {
     const w=new Worker("./runner.js");
     worker=w;
     return new Promise((resolve,reject)=>{
@@ -35,10 +87,22 @@
       signal?.addEventListener("abort",cancel,{once:true});
       w.onerror=e=>done(e.message,true);
       w.onmessage=({data})=>done(data.error||data.result,!!data.error);
-      w.postMessage({params,archive},archive?[archive]:[]);
+      w.postMessage({params,archive,files},archive?[archive]:[]);
     });
   }
   async function run(data,signal) {
+    if(selection){
+      const selected=selection;
+      const repo="folder:"+selected.id;
+      const previous=(await ordered()).find(r=>r.project===repo && r.profile===data.profile && !r.parent)||{};
+      state.stage="Reading selected folder";
+      const files=await readFolder(selected,signal);
+      const result=await compute({folder:true,repo,sha:null,profile:data.profile,previous},null,signal,files);
+      result.report.project_name=selected.name;
+      if(data.changedOnly && previous.snapshot===result.report.snapshot)return {state:"done",stage:"Folder is current",id:previous.id};
+      await store("put",result);
+      return {state:"done",stage:"Report saved",id:result.report.id};
+    }
     const match=/^https:\/\/github\.com\/([\w-]+)\/([\w.-]+?)\/?$/.exec(data.source.trim());
     if(!match) throw Error("Enter a public GitHub repository URL.");
     const repo=(match[1]+"/"+match[2].replace(/\.git$/,"")).toLowerCase();
@@ -62,7 +126,7 @@
     if(path==="cancel"){active?.abort();return {};}
     if(path==="run"){
       if(active) throw Error("An audit is already running.");
-      localStorage.setItem("benchslip.settings",JSON.stringify({source:data.source,profile:data.profile}));
+      if(!selection)localStorage.setItem("benchslip.settings",JSON.stringify({source:data.source,profile:data.profile}));
       active=new AbortController();state={state:"running",stage:"Checking GitHub revision"};
       run(data,active.signal).then(s=>state=s).catch(e=>state={state:"error",stage:e.message}).finally(()=>active=null);
       return {};
