@@ -1,0 +1,55 @@
+{
+  "id": "038e3dd0a0ae455b89390071cf96167f",
+  "project": "7d2b2d1f41110edf9ceb",
+  "started": "2026-11-27T06:45:50.064090+00:00",
+  "policy": "1",
+  "profile": "standard",
+  "checks": [
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "totals.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "totals.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Vulture",
+      "status": "pass",
+      "detail": "No 100%-confidence candidates in this file.",
+      "path": "totals.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Ruff",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "totals.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    }
+  ],
+  "engines": {
+    "python": "3.12.14",
+    "ruff": "ruff 0.17.6",
+    "bandit": "bandit 1.9.4",
+    "vulture": "vulture 2.16"
+  },
+  "snapshot": "3420115aa71ac997ce3eb7f10652935cb25ccb5c2175f68e4c2f0e6cc934b6fe",
+  "inventory": 1,
+  "decision": "eligible",
+  "seconds": 0.551
+}

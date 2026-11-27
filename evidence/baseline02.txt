@@ -1,0 +1,17 @@
+test_assets (test_copilot_profile.ProfileTests.test_assets) ... ok
+test_browser_optin (test_copilot_profile.ProfileTests.test_browser_optin) ... ok
+test_dashboard (test_copilot_profile.ProfileTests.test_dashboard) ... ok
+test_headers (test_copilot_profile.ProfileTests.test_headers) ... ok
+test_health (test_copilot_profile.ProfileTests.test_health) ... ok
+test_no_actions (test_copilot_profile.ProfileTests.test_no_actions) ... ok
+test_schema (test_copilot_profile.ProfileTests.test_schema) ... ok
+test_syntax (test_copilot_profile.ProfileTests.test_syntax) ... ok
+test_local (test_qualitygate.Tests.test_local) ... ok
+test_missing (test_qualitygate.Tests.test_missing) ... ok
+test_report (test_qualitygate.Tests.test_report) ... ok
+test_stack (test_qualitygate.Tests.test_stack) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.016s
+
+OK

@@ -1,0 +1,26 @@
+test_cancel (test_engine.Checks.test_cancel) ... ok
+test_empty_and_bad_manifest (test_engine.Checks.test_empty_and_bad_manifest) ... ok
+test_fake_engine (test_engine.Checks.test_fake_engine) ... ok
+test_good_python_never_imported (test_engine.Checks.test_good_python_never_imported) ... ok
+test_history_export_diff (test_engine.Checks.test_history_export_diff) ... ok
+test_invalid_source_private_diagnostic (test_engine.Checks.test_invalid_source_private_diagnostic) ... ok
+test_missing_and_release (test_engine.Checks.test_missing_and_release) ... ok
+test_nested_module_types_and_no_execution (test_engine.Checks.test_nested_module_types_and_no_execution) ... ok
+test_no_overlapping_history (test_engine.Checks.test_no_overlapping_history) ... ok
+test_output_cap (test_engine.Checks.test_output_cap) ... ok
+test_private_file_exclusions (test_engine.Checks.test_private_file_exclusions) ... ok
+test_ruff_contract (test_engine.Checks.test_ruff_contract) ... ok
+test_source_limits (test_engine.Checks.test_source_limits) ... ok
+test_symlink (test_engine.Checks.test_symlink) ... ok
+test_unsupported_mixed (test_engine.Checks.test_unsupported_mixed) ... ok
+test_malformed_toml_blocks (test_engine.RuntimeChecks.test_malformed_toml_blocks) ... ok
+test_timeout_and_cleanup (test_engine.RuntimeChecks.test_timeout_and_cleanup) ... ok
+test_inconsistent_and_dtd (test_review.EvidenceTests.test_inconsistent_and_dtd) ... ok
+test_junit_outcomes (test_review.EvidenceTests.test_junit_outcomes) ... ok
+test_receipt_validation (test_review.EvidenceTests.test_receipt_validation) ... ok
+test_review_never_overrides_coverage_or_mutates_original (test_review.EvidenceTests.test_review_never_overrides_coverage_or_mutates_original) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 8.441s
+
+OK

@@ -1,0 +1,55 @@
+{
+  "id": "dacbcba1a0b248398bdac9b78b980290",
+  "project": "a087e6c00f819174c168",
+  "started": "2026-11-27T06:45:50.666663+00:00",
+  "policy": "1",
+  "profile": "standard",
+  "checks": [
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "example.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "fail",
+      "detail": "Bandit severity LOW. Review the flagged line.",
+      "path": "example.py",
+      "line": 5,
+      "rule": "B101",
+      "exit_code": 1
+    },
+    {
+      "check": "Vulture",
+      "status": "manual",
+      "detail": "Review dead-code candidate before any change.",
+      "path": "example.py",
+      "line": 7,
+      "rule": "candidate",
+      "exit_code": 3
+    },
+    {
+      "check": "Ruff",
+      "status": "fail",
+      "detail": "Inspect this lint rule.",
+      "path": "example.py",
+      "line": 1,
+      "rule": "F401",
+      "exit_code": 1
+    }
+  ],
+  "engines": {
+    "python": "3.12.14",
+    "ruff": "ruff 0.17.6",
+    "bandit": "bandit 1.9.4",
+    "vulture": "vulture 2.16"
+  },
+  "snapshot": "1b9f261e35b9371bd0208c89891bc29f4288f435564480dd548e5a392cf2fd97",
+  "inventory": 1,
+  "decision": "blocked",
+  "seconds": 0.493
+}

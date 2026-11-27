@@ -1,0 +1,6 @@
+{
+  "category": "Dependency and secrets review",
+  "snapshot": "4841a0ecc4d25e34e19b94773db811d969cf8e98296d121246e141fd16eac4c5",
+  "basis": "Synthetic fixture has no completed external review in this run.",
+  "outcome": "incomplete"
+}

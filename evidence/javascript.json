@@ -1,0 +1,44 @@
+{
+  "id": "f9e4cc3093e34750a3ba46872101171a",
+  "project": "611ce8cdc5b06d528c94",
+  "started": "2026-11-27T06:46:05.310801+00:00",
+  "policy": "1",
+  "profile": "quick",
+  "checks": [
+    {
+      "check": "Package manifest",
+      "status": "pass",
+      "detail": "Parsed package type.",
+      "path": "package.json",
+      "line": 0,
+      "rule": "",
+      "exit_code": null
+    },
+    {
+      "check": "Node syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "sum.js",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Node syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "sum.test.mjs",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    }
+  ],
+  "engines": {
+    "python": "3.12.14",
+    "node": "v24.22.3"
+  },
+  "snapshot": "4841a0ecc4d25e34e19b94773db811d969cf8e98296d121246e141fd16eac4c5",
+  "inventory": 3,
+  "decision": "eligible",
+  "seconds": 0.138
+}

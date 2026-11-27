@@ -1,0 +1,8 @@
+Benchslip | standard | blocked
+Run dacbcba1a0b248398bdac9b78b980290
+Source digest 1b9f261e35b9371bd0208c89891bc29f4288f435564480dd548e5a392cf2fd97
+
+FAIL  Bandit  B101  example.py:5  Bandit severity LOW. Review the flagged line.
+MANUAL  Vulture  candidate  example.py:7  Review dead-code candidate before any change.
+FAIL  Ruff  F401  example.py:1  Inspect this lint rule.
+Retest the same folder and profile after reviewing any edits.

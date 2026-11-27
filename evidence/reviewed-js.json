@@ -1,0 +1,84 @@
+{
+  "id": "e5cb3270c1184ba8ad8e4ed571b0d459",
+  "project": "611ce8cdc5b06d528c94",
+  "started": "2026-11-27T06:46:05.264238+00:00",
+  "policy": "1",
+  "profile": "release",
+  "checks": [
+    {
+      "check": "Package manifest",
+      "status": "pass",
+      "detail": "Parsed package type.",
+      "path": "package.json",
+      "line": 0,
+      "rule": "",
+      "exit_code": null
+    },
+    {
+      "check": "Node syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "sum.js",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Node syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "sum.test.mjs",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Functional regression",
+      "status": "pass",
+      "detail": "Owner-supplied JUnit: 1 cases, 0 failed, 0 skipped.",
+      "path": "",
+      "line": 0,
+      "rule": "",
+      "exit_code": null,
+      "evidence_sha256": "28d2cb1f933f41951f03548d416af5917ea30bdceca2a92b6f74d0021e4f7a00"
+    },
+    {
+      "check": "Dependency and secrets review",
+      "status": "manual",
+      "detail": "Owner reported incomplete.",
+      "path": "",
+      "line": 0,
+      "rule": "",
+      "exit_code": null,
+      "evidence_sha256": "0f5dd2c97e02766cb0d2b7865da54f056a6d5df6735f83d017849fbbcdba5839"
+    },
+    {
+      "check": "Build and deployment rehearsal",
+      "status": "manual",
+      "detail": "Owner reported incomplete.",
+      "path": "",
+      "line": 0,
+      "rule": "",
+      "exit_code": null,
+      "evidence_sha256": "5c1bd7652cbc3a2267a9e54e7cc6dd58924ae804cea2c4e19690f4a78c2c223d"
+    },
+    {
+      "check": "Owner review",
+      "status": "attested",
+      "detail": "Owner explicitly accepted residual risk for this snapshot.",
+      "path": "",
+      "line": 0,
+      "rule": "",
+      "exit_code": null
+    }
+  ],
+  "engines": {
+    "python": "3.12.14",
+    "node": "v24.22.3"
+  },
+  "snapshot": "4841a0ecc4d25e34e19b94773db811d969cf8e98296d121246e141fd16eac4c5",
+  "inventory": 3,
+  "decision": "incomplete",
+  "seconds": 0.138,
+  "parent": "72886d519fc547ac94364d884f7b344d"
+}

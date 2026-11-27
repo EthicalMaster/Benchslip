@@ -1,0 +1,9 @@
+test_local (test_qualitygate.Tests.test_local) ... ok
+test_missing (test_qualitygate.Tests.test_missing) ... ok
+test_report (test_qualitygate.Tests.test_report) ... ok
+test_stack (test_qualitygate.Tests.test_stack) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK

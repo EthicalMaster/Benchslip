@@ -1,0 +1,334 @@
+{
+  "id": "662046e082064faa8aa9cb3825fa8c78",
+  "project": "71eb0d7c81f29be9a4c1",
+  "started": "2026-11-27T06:46:14.876337+00:00",
+  "policy": "1",
+  "profile": "standard",
+  "checks": [
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "__main__.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "__main__.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Vulture",
+      "status": "pass",
+      "detail": "No 100%-confidence candidates in this file.",
+      "path": "__main__.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Ruff",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "__main__.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "desktop.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "desktop.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Vulture",
+      "status": "pass",
+      "detail": "No 100%-confidence candidates in this file.",
+      "path": "desktop.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Ruff",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "desktop.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "engine.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "fail",
+      "detail": "Bandit severity LOW. Review the flagged line.",
+      "path": "engine.py",
+      "line": 8,
+      "rule": "B404",
+      "exit_code": 1
+    },
+    {
+      "check": "Bandit",
+      "status": "fail",
+      "detail": "Bandit severity LOW. Review the flagged line.",
+      "path": "engine.py",
+      "line": 135,
+      "rule": "B603",
+      "exit_code": 1
+    },
+    {
+      "check": "Bandit",
+      "status": "fail",
+      "detail": "Bandit severity LOW. Review the flagged line.",
+      "path": "engine.py",
+      "line": 367,
+      "rule": "B105",
+      "exit_code": 1
+    },
+    {
+      "check": "Vulture",
+      "status": "pass",
+      "detail": "No 100%-confidence candidates in this file.",
+      "path": "engine.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Ruff",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "engine.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "local_paths.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "local_paths.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Vulture",
+      "status": "pass",
+      "detail": "No 100%-confidence candidates in this file.",
+      "path": "local_paths.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Ruff",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "local_paths.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "planning.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "planning.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Vulture",
+      "status": "pass",
+      "detail": "No 100%-confidence candidates in this file.",
+      "path": "planning.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Ruff",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "planning.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "records.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "records.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Vulture",
+      "status": "pass",
+      "detail": "No 100%-confidence candidates in this file.",
+      "path": "records.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Ruff",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "records.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "review.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "fail",
+      "detail": "Bandit severity LOW. Review the flagged line.",
+      "path": "review.py",
+      "line": 8,
+      "rule": "B405",
+      "exit_code": 1
+    },
+    {
+      "check": "Bandit",
+      "status": "fail",
+      "detail": "Bandit severity MEDIUM. Review the flagged line.",
+      "path": "review.py",
+      "line": 36,
+      "rule": "B314",
+      "exit_code": 1
+    },
+    {
+      "check": "Vulture",
+      "status": "pass",
+      "detail": "No 100%-confidence candidates in this file.",
+      "path": "review.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Ruff",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "review.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Python syntax",
+      "status": "pass",
+      "detail": "Parsed.",
+      "path": "scanners.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Bandit",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "scanners.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Vulture",
+      "status": "pass",
+      "detail": "No 100%-confidence candidates in this file.",
+      "path": "scanners.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    },
+    {
+      "check": "Ruff",
+      "status": "pass",
+      "detail": "No diagnostics.",
+      "path": "scanners.py",
+      "line": 0,
+      "rule": "",
+      "exit_code": 0
+    }
+  ],
+  "engines": {
+    "python": "3.12.14",
+    "ruff": "ruff 0.17.6",
+    "bandit": "bandit 1.9.4",
+    "vulture": "vulture 2.16"
+  },
+  "snapshot": "b173b7af6de046540073c704d096b4f3022a6df9a7c27c41f103cf5d45edbebc",
+  "inventory": 8,
+  "decision": "blocked",
+  "seconds": 2.41
+}

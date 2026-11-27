@@ -1,0 +1,56 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Benchslip"
+        }
+      },
+      "properties": {
+        "profile": "standard",
+        "decision": "blocked"
+      },
+      "results": [
+        {
+          "ruleId": "Bandit/B101",
+          "level": "error",
+          "message": {
+            "text": "Bandit severity LOW. Review the flagged line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "example.py"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "Ruff/F401",
+          "level": "error",
+          "message": {
+            "text": "Inspect this lint rule."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "example.py"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
