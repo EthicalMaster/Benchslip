@@ -26,3 +26,22 @@ jobs:
           docker pull python:3.12-slim
           export BENCHSLIP_TEST_IMAGE="$(docker image inspect --format '{{.Id}}' python:3.12-slim)"
           python -m unittest discover -s tests -p test_correction.py -v
+  dashboard:
+    name: Packaged dashboard in Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check published package matches the source
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          python build.py
+          git diff --exit-code -- Benchslip.pyz
+      - name: Install browser test driver
+        run: |
+          python -m venv "$RUNNER_TEMP/browser-env"
+          "$RUNNER_TEMP/browser-env/bin/python" -m pip install playwright==1.56.0
+      - name: Exercise dashboard controls and mobile layout
+        run: |
+          export TEST_CHROME="$(command -v google-chrome)"
+          "$RUNNER_TEMP/browser-env/bin/python" scripts/browser_smoke.py
