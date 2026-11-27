@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as temp:
             assert "minimal diff" in page.locator("#report").inner_text()
             with page.expect_download() as item:
                 page.get_by_role("button", name="Save JSON", exact=True).click()
-            page.get_by_text("Attach Keploy replay").click()
+            page.get_by_text("Attach test evidence (JUnit or Keploy)").click()
             xml = Path(temp, "replay.xml")
             xml.write_text('<testsuite tests="1"><testcase/></testsuite>')
             page.get_by_label("Keploy JUnit XML").set_input_files(str(xml))

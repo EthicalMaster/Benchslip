@@ -7,8 +7,55 @@ import subprocess
 import tempfile
 import uuid
 from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from review import junit
 
 from engine import CoverageError, result
+
+
+def test_candidates(files):
+    found = {"python": [], "node": []}
+    for name in sorted(files):
+        path = Path(name)
+        if path.parts[0] == "tests" and path.match("test*.py"):
+            found["python"].append(name)
+        if path.suffix in {".js", ".cjs", ".mjs"} and (
+            ".test." in path.name or path.parts[0] == "test"
+        ):
+            found["node"].append(name)
+    return found
+
+
+def case_rows(kind, proc):
+    """Accept only complete case evidence consistent with the process exit."""
+    cases = []
+    if kind == "python":
+        output = proc.stderr.decode("utf-8", "replace").replace("\r\n", "\n")
+        total = re.search(r"^Ran (\d+) tests? in ", output, re.MULTILINE)
+        for name, outcome in re.findall(
+            r"^\w+ \(([\w.]+)\) \.\.\. (ok|FAIL|ERROR|unexpected success|expected failure|skipped[^\n]*)$",
+            output,
+            re.MULTILINE,
+        ):
+            status = (
+                "pass"
+                if outcome == "ok"
+                else "skip"
+                if outcome.startswith(("skipped", "expected"))
+                else "fail"
+            )
+            cases.append((name, status))
+        if not total or len(cases) != int(total[1]):
+            raise CoverageError("Incomplete unittest case output.")
+    else:
+        junit(proc.stdout, cases)
+    if proc.returncode != int(any(status == "fail" for _, status in cases)):
+        raise CoverageError("Runner exit and test outcomes disagree.")
+    return [
+        result("Executed test", status, name[:240], rule=name[:240])
+        for name, status in cases
+    ] or [result("Test discovery", "skip", "No tests discovered.")]
 
 
 def suite(files, image, kind):
@@ -22,7 +69,7 @@ def suite(files, image, kind):
     name = "benchslip-" + uuid.uuid4().hex
     commands = {
         "python": ["python", "-m", "unittest", "discover", "-s", "tests", "-v"],
-        "node": ["node", "--test"],
+        "node": ["node", "--test", "--test-reporter=junit"],
     }
     command = commands[kind]
     with tempfile.TemporaryDirectory(prefix="benchslip-suite-") as work:
@@ -62,34 +109,20 @@ def suite(files, image, kind):
             from engine import execute
 
             out = execute(args, b"", work, timeout=120)
-            output = (out.stdout + out.stderr).decode("utf-8", "replace")
-            count = re.search(
-                r"Ran (\d+) tests? in" if kind == "python" else r"(?:#|ℹ) tests (\d+)",
-                output,
+            return case_rows(kind, out)
+        except (
+            OSError,
+            ValueError,
+            ET.ParseError,
+            subprocess.TimeoutExpired,
+            CoverageError,
+        ) as exc:
+            detail = (
+                str(exc)
+                if isinstance(exc, CoverageError)
+                else "Runner unavailable, timed out or returned unreadable evidence."
             )
-            if out.returncode not in (0, 1) or not count:
-                status, detail = (
-                    "error",
-                    "Runner unavailable or test count could not be verified.",
-                )
-            elif out.returncode == 0 and re.search(
-                r"(?:skipped=|(?:#|ℹ) skipped )[1-9]", output
-            ):
-                status, detail = "skip", "Suite contains skipped tests."
-            elif not int(count[1]):
-                status, detail = "skip", "No tests discovered."
-            else:
-                status = "pass" if out.returncode == 0 else "fail"
-                detail = f"{count[1]} tests discovered. Runner exit {out.returncode}."
-            return result(
-                "Isolated " + kind + " suite", status, detail, code=out.returncode
-            )
-        except (OSError, subprocess.TimeoutExpired, CoverageError):
-            return result(
-                "Isolated " + kind + " suite",
-                "error",
-                "Runner timed out or exceeded its output limit.",
-            )
+            return [result("Isolated " + kind + " suite", "error", detail)]
         finally:
             subprocess.run(
                 [docker, "--context", "default", "rm", "-f", name],

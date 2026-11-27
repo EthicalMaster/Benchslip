@@ -10,7 +10,7 @@ from engine import CoverageError, decision, result
 from review import junit
 
 
-def attach_keploy(report, data, expected_snapshot):
+def attach_keploy(report, data, expected_snapshot, *, generic=False):
     if not expected_snapshot or report["snapshot"] != expected_snapshot:
         raise CoverageError(
             "Select the report for the snapshot that produced this replay."
@@ -18,7 +18,8 @@ def attach_keploy(report, data, expected_snapshot):
     if not 0 < len(data) <= 2 * 1024 * 1024:
         raise CoverageError("Select a JUnit XML file smaller than 2 MiB.")
     try:
-        status, summary = junit(data)
+        cases = []
+        status, summary = junit(data, cases if generic else None)
     except (ValueError, ParseError, CoverageError) as exc:
         raise CoverageError(
             "Unsupported replay XML. Export Keploy's JUnit report and check its totals."
@@ -30,10 +31,16 @@ def attach_keploy(report, data, expected_snapshot):
         started=datetime.now(UTC).isoformat(),
         previous=report.get("previous"),
     )
-    evidence = result("Keploy replay · imported", status, summary)
+    evidence = result(
+        "JUnit suite · imported" if generic else "Keploy replay · imported",
+        status,
+        summary,
+    )
     evidence["evidence_sha256"] = hashlib.sha256(data).hexdigest()
     evidence["attribution"] = "Owner associated this export with this snapshot."
     updated["checks"].append(evidence)
+    for name, outcome in cases:
+        updated["checks"].append(result("Imported test", outcome, name, rule=name))
     updated["decision"] = decision(updated["checks"])
     return updated
 

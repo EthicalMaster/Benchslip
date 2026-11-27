@@ -195,11 +195,14 @@ def refresh(
         report = run(
             target, profile, files=files, notify=notify, cancelled=cancelled, **engines
         )
+        from suites import test_candidates
+
+        report["test_files"] = test_candidates(files)
         if suite_image and not cancelled():
             from suites import suite
 
             notify("Running isolated tests")
-            report["checks"].append(suite(files, suite_image, suite_kind))
+            report["checks"].extend(suite(files, suite_image, suite_kind))
             report["decision"] = decision(report["checks"])
         before = previous["files"] if previous else {}
         changes = {

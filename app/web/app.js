@@ -82,6 +82,32 @@ async function show(id) {
     segment.style.flexGrow = count; bar.append(segment);
   }
   box.append(badges, bar);
+  const cases = r.checks.filter(row => row.check === "Executed test");
+  const candidates = Object.entries(r.test_files || {}).filter(([,files]) => files.length);
+  const testHeading = node("h3", "Test execution");
+  box.append(testHeading);
+  if (cases.length) {
+    box.append(node("p", ["pass","fail","skip"].map(status =>
+      cases.filter(row => row.status === status).length + " " + status).join(" · ")));
+    for (const name of data.diff?.tests_now_passing || []) box.append(node("p", "Now passing · " + name, "pass"));
+  } else {
+    box.append(node("p", "No individual test executions recorded for this audit."));
+  }
+  const imported = r.checks.filter(row => row.check === "Imported test");
+  if (imported.length) box.append(node("p","Imported JUnit · " + ["pass","fail","skip"].map(status =>
+    imported.filter(row => row.status === status).length + " " + status).join(" · ")));
+  if (r.checks.some(row => row.check === "Node syntax" && row.status === "skip")) {
+    box.append(action("Configure Node",() => {
+      $("node").closest("details").open = true;
+      $("node").focus();
+    }));
+  }
+  if (candidates.length) {
+    const files = candidates.flatMap(([kind,paths]) => paths.map(path => kind + " · " + path));
+    box.append(details(files.length + " candidate test files", files.join("\n")));
+    box.append(node("p", r.revision ? "Attach a JUnit export from Git " + r.revision.slice(0,12) + " below." :
+      "In Engine settings, choose a local Docker image ID and runner. Python runs unittest discover -s tests -v. Node runs node --test --test-reporter=junit."));
+  }
   const changes = r.changes || {};
   box.append(details(r.previous ? "Changes since previous audit" : "Baseline inventory", Object.entries(changes).map(([k,v]) => k + " (" + v.length + ")\n" + v.join("\n")).join("\n\n") || "Unavailable for this run."));
   if (data.diff) box.append(details("Finding changes", JSON.stringify(data.diff,null,2)));
@@ -109,7 +135,13 @@ async function show(id) {
   }
   box.append(actions,details("Read correction prompt",data.brief),details("Ponytail-style simplicity review",data.simplicity));
   const replay=node("details");
-  replay.append(node("summary","Attach Keploy replay"),node("p","Select a JUnit XML export from the same tested snapshot. Only counts and an evidence hash are saved."));
+  replay.append(node("summary","Attach test evidence (JUnit or Keploy)"),node("p","Select a JUnit XML export from the same tested snapshot. Only counts and an evidence hash are saved."));
+  const kind=node("select");
+  kind.setAttribute("aria-label","Evidence source");
+  for (const [value,title] of [["keploy","Keploy replay"],["junit","Project test suite (JUnit)"]]) {
+    const opt=node("option",title); opt.value=value; kind.append(opt);
+  }
+  replay.append(kind);
   const file=node("input"); file.type="file"; file.accept=".xml"; file.setAttribute("aria-label","Keploy JUnit XML");
   const confirmationLabel=node("label"); const confirmed=node("input"); confirmed.type="checkbox";
   confirmationLabel.append(confirmed,document.createTextNode("I verified the replay covers this source snapshot."));
@@ -117,7 +149,7 @@ async function show(id) {
     if (!file.files.length || file.files[0].size > 2*1024*1024 || !confirmed.checked) {
       $("stage").textContent="Choose a JUnit XML under 2 MiB and confirm its source."; return;
     }
-    const imported=await api("replay",{id:r.id,snapshot:r.snapshot,xml:await file.files[0].text(),confirmed:true});
+    const imported=await api("replay",{id:r.id,snapshot:r.snapshot,kind:kind.value,xml:await file.files[0].text(),confirmed:true});
     await show(imported.id); $("stage").textContent="Replay evidence saved";
   }));
   box.append(replay);
@@ -158,7 +190,20 @@ async function restoreSettings() {
   const saved=await api("settings");
   for(const k of ["source","profile","suiteImage","suiteKind",...engines]) if(saved[k]) $(k).value=saved[k];
 }
+async function detectEngines() {
+  const found = await api("engines");
+  for (const k of engines) {
+    if (!found[k]) continue;
+    const button = action("Use this " + (k === "node" ? "Node" : k), () => {
+      $(k).value = found[k];
+      $("stage").textContent = k + " selected for the next audit";
+    });
+    const parent = $(k).parentElement;
+    parent.after(node("small",found[k]),button);
+  }
+}
 restoreSettings().catch(error);
+detectEngines().catch(error);
 $("setup").onsubmit=e=>{e.preventDefault();start(false);};
 $("cancel").onclick=()=>api("cancel",{}).catch(error);
 setInterval(()=>{if(busy) poll();},400);

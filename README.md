@@ -99,3 +99,7 @@ Get-FileHash .\Benchslip.pyz -Algorithm SHA256
 Compare the packaged hash with SHA256SUMS.txt. A local rebuild needs the same Python/compression environment for byte identity. Use the ZIP as a side-by-side installation. No patch against QualityGate or Network Copilot is required. To roll back, close Benchslip and launch your earlier tool from its original folder. To uninstall, close it and remove its extracted folder. If you deliberately want to erase its history too, remove only the Benchslip directory under LOCALAPPDATA. Optional scanner environments are managed separately.
 
 The docs directory records decisions, risks, exact tests and remaining phases. The evidence directory holds synthetic examples and the checker's own review. The packaged web dashboard has a Chromium smoke test. Native Windows acceptance, live API capture, container execution and additional tool adapters are open in docs/DELIVERY.md.
+
+### Patch 3 · Verify a correction
+
+Open Engine settings to select an installed Node or scanner executable discovered on PATH. Run an audit to inventory candidate Python and Node test files. To execute reviewed local tests, select the runner and an installed Docker image ID containing its dependencies. Enable watching, correct the failing implementation, and look for the named test under **Now passing**. A remote GitHub scan accepts JUnit evidence for the displayed commit through **Attach test evidence**. The quick syntax results and individual test outcomes appear separately.

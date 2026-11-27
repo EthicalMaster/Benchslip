@@ -17,3 +17,9 @@ jobs:
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./Verify-Windows.ps1
+      - if: runner.os == 'Linux'
+        name: Verify isolated correction loop
+        run: |
+          docker pull python:3.12-slim
+          export BENCHSLIP_TEST_IMAGE="$(docker image inspect --format '{{.Id}}' python:3.12-slim)"
+          python -m unittest discover -s tests -p test_correction.py -v

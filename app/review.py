@@ -28,7 +28,7 @@ def read_evidence(path):
     return data
 
 
-def junit(data):
+def junit(data, case_results=None):
     # Accept UTF-8 only. Reject declarations that can define expanding entities.
     text = data.decode("utf-8-sig")
     if "<!DOCTYPE" in text.upper() or "<!ENTITY" in text.upper() or "\x00" in text:
@@ -78,6 +78,22 @@ def junit(data):
         ):
             if attr in suite.attrib and int(suite.attrib[attr]) != actual:
                 raise CoverageError("JUnit totals disagree with testcase elements.")
+    if case_results is not None:
+        for case in cases:
+            name = ".".join(filter(None, [case.get("classname"), case.get("name")]))[
+                :240
+            ]
+            if case.find("failure") is not None or case.find("error") is not None:
+                outcome = "fail"
+            elif case.find("skipped") is not None or case.get("status", "").lower() in {
+                "disabled",
+                "notrun",
+                "skipped",
+            }:
+                outcome = "skip"
+            else:
+                outcome = "pass"
+            case_results.append((name or "Unnamed test", outcome))
     status = "fail" if failed else "skip" if skipped or not cases else "pass"
     return (
         status,

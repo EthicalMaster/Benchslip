@@ -4,6 +4,7 @@ import hmac
 import json
 import re
 import secrets
+import shutil
 import sqlite3
 import subprocess
 import threading
@@ -174,6 +175,14 @@ class Handler(BaseHTTPRequestHandler):
                 with self.server.lock:
                     job = self.server.job.copy()
                 self.reply(200, job)
+            elif self.path == "/api/engines":
+                self.reply(
+                    200,
+                    {
+                        name: shutil.which(name)
+                        for name in ("node", "ruff", "bandit", "vulture")
+                    },
+                )
             elif self.path == "/api/settings":
                 self.reply(200, settings())
             elif self.path == "/api/history":
@@ -248,7 +257,10 @@ class Handler(BaseHTTPRequestHandler):
                 ):
                     raise ValueError()
                 updated = attach_keploy(
-                    original, data["xml"].encode(), data.get("snapshot")
+                    original,
+                    data["xml"].encode(),
+                    data.get("snapshot"),
+                    generic=data.get("kind") == "junit",
                 )
                 save(updated, None)
                 self.reply(201, {"id": updated["id"]})

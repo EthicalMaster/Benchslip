@@ -58,7 +58,16 @@ def differences(current, previous):
         return {fingerprint(r) for r in report["checks"] if r["status"] == "fail"}
 
     now, before = findings(current), findings(previous)
-    return {"new": sorted(now - before), "no_longer_observed": sorted(before - now)}
+    passed = {
+        fingerprint(row)
+        for row in current["checks"]
+        if row["check"] == "Executed test" and row["status"] == "pass"
+    }
+    return {
+        "new": sorted(now - before),
+        "no_longer_observed": sorted(before - now),
+        "tests_now_passing": sorted(item[1] for item in before & passed),
+    }
 
 
 def brief(report):
