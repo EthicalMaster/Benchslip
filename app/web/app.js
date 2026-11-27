@@ -53,7 +53,7 @@ async function loadHistory() {
   $("runs").textContent = "Reading saved runs…";
   const rows = await api("history");
   $("runs").replaceChildren(...rows.map(r => {
-    const b = action(new Date(r.started).toLocaleString() + " · " + r.profile + " · " + r.decision + " · " + r.project, async () => {
+    const b = action(new Date(r.started).toLocaleString() + " · " + r.profile + " · " + r.decision + " · " + (r.project_name || r.project), async () => {
       view("desk"); await show(r.id);
     });
     b.className = "run"; return b;
@@ -70,72 +70,110 @@ function details(title, body) {
 }
 async function show(id) {
   const data = await api("report/" + id);
-  const r = data.report, box = $("report"), statuses = new Map();
-  for (const row of r.checks) statuses.set(row.status, (statuses.get(row.status) || 0) + 1);
-  box.replaceChildren(node("h2", r.profile + " audit · " + r.decision, r.decision), node("p", new Date(r.started).toLocaleString() + " · " + r.seconds + " s · " + (r.inventory ?? 0) + " files in audit inventory" + (r.revision ? " · Git " + r.revision.slice(0,12) : "")));
-  const badges = node("div", undefined, "badges"), bar = node("div", undefined, "bar");
-  bar.setAttribute("aria-hidden","true");
-  for (const [status,count] of statuses) {
-    badges.append(node("span", count + " " + status, status));
-    const segment = node("span", undefined, status);
-    // Use CSS grid spans so the distribution corresponds to actual check counts.
-    segment.style.flexGrow = count; bar.append(segment);
+  const r = data.report, box = $("report");
+  const isTest = row => ["Executed test","Imported test"].includes(row.check);
+  const checks = r.checks.filter(row => !isTest(row));
+  const cases = r.checks.filter(isTest);
+  const needsAttention = checks.filter(row => !["pass","attested"].includes(row.status));
+  const headline = node("div", undefined, "verdict");
+  headline.append(node("h2", r.profile + " audit · " + (r.decision === "eligible" ? "passed" : r.decision), r.decision),
+    node("small", [r.project_name, new Date(r.started).toLocaleString(), r.seconds + " s", (r.inventory ?? 0) + " files", r.revision && "Git " + r.revision.slice(0,12)].filter(Boolean).join("  ·  ")));
+  const metrics = node("div", undefined, "metrics");
+  const toolbar = node("div", undefined, "toolbar");
+  const panes = {}, buttons = {};
+  const switcher = node("div", undefined, "switcher");
+  function activate(name) {
+    for (const key of Object.keys(panes)) {
+      panes[key].hidden = key !== name;
+      buttons[key].setAttribute("aria-pressed",String(key === name));
+    }
+    switcher.dataset.selected = name;
   }
-  box.append(badges, bar);
-  const cases = r.checks.filter(row => row.check === "Executed test");
-  const candidates = Object.entries(r.test_files || {}).filter(([,files]) => files.length);
-  const testHeading = node("h3", "Test execution");
-  box.append(testHeading);
-  if (cases.length) {
-    box.append(node("p", ["pass","fail","skip"].map(status =>
-      cases.filter(row => row.status === status).length + " " + status).join(" · ")));
-    for (const name of data.diff?.tests_now_passing || []) box.append(node("p", "Now passing · " + name, "pass"));
-  } else {
-    box.append(node("p", "No individual test executions recorded for this audit."));
+  for (const name of ["Checks","Tests","Changes"]) {
+    panes[name] = node("section",undefined,"evidence-pane");
+    buttons[name] = action(name, () => activate(name));
+    switcher.append(buttons[name]);
   }
-  const imported = r.checks.filter(row => row.check === "Imported test");
-  if (imported.length) box.append(node("p","Imported JUnit · " + ["pass","fail","skip"].map(status =>
-    imported.filter(row => row.status === status).length + " " + status).join(" · ")));
-  if (r.checks.some(row => row.check === "Node syntax" && row.status === "skip")) {
-    box.append(action("Configure Node",() => {
-      $("node").closest("details").open = true;
-      $("node").focus();
+  const exports = node("details",undefined,"export-menu");
+  exports.append(node("summary","Export"));
+  for (const [ext,body,mime] of [["txt",data.brief,"text/plain"],["html",data.html,"text/html"],["json",JSON.stringify(r,null,2),"application/json"],["sarif",JSON.stringify(data.sarif,null,2),"application/json"]]) {
+    exports.append(action("Save " + ext.toUpperCase(), () => {
+      download("benchslip-"+id+"."+ext,body,mime); exports.open=false;
     }));
   }
-  if (candidates.length) {
-    const files = candidates.flatMap(([kind,paths]) => paths.map(path => kind + " · " + path));
-    box.append(details(files.length + " candidate test files", files.join("\n")));
-    box.append(node("p", r.revision ? "Attach a JUnit export from Git " + r.revision.slice(0,12) + " below." :
-      "In Engine settings, choose a local Docker image ID and runner. Python runs unittest discover -s tests -v. Node runs node --test --test-reporter=junit."));
-  }
-  const changes = r.changes || {};
-  box.append(details(r.previous ? "Changes since previous audit" : "Baseline inventory", Object.entries(changes).map(([k,v]) => k + " (" + v.length + ")\n" + v.join("\n")).join("\n\n") || "Unavailable for this run."));
-  if (data.diff) box.append(details("Finding changes", JSON.stringify(data.diff,null,2)));
-  const label = node("label","Show checks"), select = node("select");
-  for (const opt of ["all", ...statuses.keys()]) select.append(node("option", opt));
-  label.append(select); box.append(label);
-  const wrap=node("div", undefined,"tablebox"), table=node("table"), head=node("thead"), tr=node("tr"), body=node("tbody");
-  for (const name of ["Status","Check","Location","Evidence"]) tr.append(node("th",name));
-  head.append(tr); table.append(head,body); wrap.append(table); box.append(wrap);
-  function filter() {
-    body.replaceChildren();
-    for (const row of r.checks.filter(v => select.value === "all" || v.status === select.value)) {
-      const tr = node("tr");
-      tr.append(node("td",row.status,row.status),node("td",row.check),node("td",(row.path || "Project") + (row.line ? ":" + row.line : "")),node("td",[row.rule,row.detail].filter(Boolean).join(" · ")));
-      body.append(tr);
+  toolbar.append(switcher,exports);
+  box.replaceChildren(headline,metrics,toolbar,...Object.values(panes));
+  let selected = null;
+  const filters = new Map();
+  function evidenceTable(rows) {
+    const wrap=node("div",undefined,"tablebox"), table=node("table"), head=node("thead"), labels=node("tr"), body=node("tbody");
+    for (const label of ["Status","Check","Location","Evidence"]) labels.append(node("th",label));
+    for (const row of rows) {
+      const line=node("tr");
+      line.append(node("td",row.status,row.status),node("td",row.check),node("td",(row.path || "Project")+(row.line ? ":"+row.line : "")),node("td",[row.rule,row.detail].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")));
+      body.append(line);
     }
+    head.append(labels); table.append(head,body); wrap.append(table); return wrap;
   }
-  select.onchange=filter; filter();
-  const actions=node("div",undefined,"actions");
-  actions.append(action("Copy correction prompt", async () => {
-    await navigator.clipboard.writeText(data.brief); $("stage").textContent="Correction prompt copied";
-  }));
-  for (const [ext,body,mime] of [["txt",data.brief,"text/plain"],["html",data.html,"text/html"],["json",JSON.stringify(r,null,2),"application/json"],["sarif",JSON.stringify(data.sarif,null,2),"application/json"]]) {
-    actions.append(action("Save " + ext.toUpperCase(),() => download("benchslip-"+id+"."+ext,body,mime)));
+  function renderChecks() {
+    const panel = panes.Checks;
+    panel.replaceChildren();
+    for (const [status,button] of filters) button.setAttribute("aria-pressed",String(selected === status));
+    const rows = selected ? checks.filter(row=>row.status===selected) : checks;
+    const issues = rows.filter(row=>!["pass","attested"].includes(row.status));
+    if (issues.length) {
+      panel.append(node("h3","Needs attention"),evidenceTable(issues));
+      if (issues.some(row=>row.check==="Node syntax" && row.status==="skip")) {
+        panel.append(action("Configure Node",()=>{
+          $("node").closest("details").open=true; $("node").focus();
+        }));
+      }
+    }
+    const groups = new Map();
+    for (const row of rows.filter(row=>["pass","attested"].includes(row.status))) {
+      if (!groups.has(row.check)) groups.set(row.check,[]);
+      groups.get(row.check).push(row);
+    }
+    for (const [name,group] of groups) {
+      const d=node("details",undefined,"check-group");
+      d.append(node("summary",name+" · "+group.length),evidenceTable(group));
+      d.open=Boolean(selected); panel.append(d);
+    }
+    if (!rows.length) panel.append(node("p","No checks recorded."));
+    const copy=action("Copy correction prompt",async()=>{
+      await navigator.clipboard.writeText(data.brief); $("stage").textContent="Correction prompt copied";
+    });
+    panel.append(copy,details("Read correction prompt",data.brief),details("Ponytail-style simplicity review",data.simplicity));
   }
-  box.append(actions,details("Read correction prompt",data.brief),details("Ponytail-style simplicity review",data.simplicity));
+  for (const status of [...new Set(checks.map(row=>row.status))]) {
+    const count = checks.filter(row=>row.status===status).length;
+    const button=action("",()=>{selected=selected===status ? null : status; activate("Checks"); renderChecks();});
+    button.append(node("strong",String(count)),node("span",({pass:"passed",skip:"skipped",fail:"failed"})[status] || status));
+    button.className="metric "+status; filters.set(status,button); metrics.append(button);
+  }
+  const executed=cases.filter(row=>row.check==="Executed test");
+  const testMetric=action("",()=>activate("Tests"));
+  testMetric.className="metric execution"; testMetric.append(node("strong",String(executed.length)),node("span","tests executed locally"));
+  metrics.append(testMetric);
+  renderChecks();
+  panes.Tests.append(node("h3","Test execution"));
+  if (!executed.length) panes.Tests.append(node("p","No local test cases executed in this audit."));
+  if (cases.length) panes.Tests.append(evidenceTable(cases));
+  const candidates=Object.entries(r.test_files || {}).flatMap(([kind,paths])=>paths.map(path=>kind+" · "+path));
+  if (candidates.length) panes.Tests.append(details(candidates.length+" candidate test files", candidates.join("\n")));
+  panes.Tests.append(node("p",r.revision ? "Attach JUnit evidence from revision "+r.revision.slice(0,12)+"." : "Select an installed Docker image and runner in Engine settings to execute a local suite."));
+  const changes=panes.Changes;
+  changes.append(node("h3",r.previous ? "Changes since previous audit" : "Baseline inventory"));
+  for (const name of data.diff?.tests_now_passing || []) changes.append(node("p","Failed → Passed · "+name,"recovered"));
+  for (const [kind,files] of Object.entries(r.changes || {})) if (files.length) changes.append(details(kind+" · "+files.length,files.join("\n")));
+  if (r.previous && !Object.values(r.changes || {}).some(files=>files.length)) changes.append(node("p","No file changes detected."));
+  for (const key of ["new","no_longer_observed"]) {
+    const items=data.diff?.[key] || [];
+    if (items.length) changes.append(details(key==="new" ? "New findings" : "Findings no longer observed",items.map(row=>row.filter(Boolean).join(" · ")).join("\n")));
+  }
+  activate(cases.some(row=>row.status==="fail") && !needsAttention.length ? "Tests" : "Checks");
   const replay=node("details");
-  replay.append(node("summary","Attach test evidence (JUnit or Keploy)"),node("p","Select a JUnit XML export from the same tested snapshot. Only counts and an evidence hash are saved."));
+  replay.append(node("summary","Attach test evidence (JUnit or Keploy)"),node("p","Select a JUnit XML export from the same tested snapshot. The report retains test outcomes and the evidence hash."));
   const kind=node("select");
   kind.setAttribute("aria-label","Evidence source");
   for (const [value,title] of [["keploy","Keploy replay"],["junit","Project test suite (JUnit)"]]) {
@@ -152,7 +190,7 @@ async function show(id) {
     const imported=await api("replay",{id:r.id,snapshot:r.snapshot,kind:kind.value,xml:await file.files[0].text(),confirmed:true});
     await show(imported.id); $("stage").textContent="Replay evidence saved";
   }));
-  box.append(replay);
+  panes.Tests.append(replay);
 }
 let busy=false, seen=null, polling=false;
 function working(value) {

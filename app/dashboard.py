@@ -191,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
                     [
                         {
                             k: r.get(k)
-                            for k in ("id", "profile", "started", "project", "decision")
+                            for k in ("id", "profile", "started", "project", "project_name", "decision")
                         }
                         for r in records()
                     ],

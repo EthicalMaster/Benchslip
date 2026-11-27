@@ -217,6 +217,7 @@ def refresh(
             source_snapshot=report["snapshot"],
             snapshot=manifest_digest(file_map),
             project=project,
+            project_name=repo if remote else root.name,
             revision=revision,
             files=file_map,
             changes=changes,
