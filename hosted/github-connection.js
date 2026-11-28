@@ -52,7 +52,7 @@ window.benchslipAccount=(async()=>{
       const match=/^https:\/\/github\.com\/([\w-]+\/[\w.-]+?)\/?$/.exec(source);
       if(!match)throw Error("Choose a connected repository or enter a public GitHub URL.");
       const repo=match[1].replace(/\.git$/,"");
-      const head=await fetch("/source/"+repo+"/head",{cache:"no-store"});
+      const head=await fetch("/api/source?"+new URLSearchParams({owner:repo.split("/")[0],repo:repo.split("/")[1],ref:"head"}),{cache:"no-store"});
       if(!head.ok)throw Error("Repository unavailable. Check the URL and access.");
       const {sha}=await head.json();
       const checks=await pages("checks",{repo,sha});
