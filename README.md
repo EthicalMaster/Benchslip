@@ -117,3 +117,7 @@ No root license file was visible in the reviewed tree. Do not assume unrestricte
 ---
 
 <div align="center"><sub>ETHICALMASTER · DOCUMENTATION SERIES / 13</sub></div>
+
+### Building the adjustable glass dashboard
+
+The portable and hosted editions share the compiled dashboard. From `ui/`, run `npm ci`, `npm run typecheck`, then `npm run build`. Run `python build.py` from the repository root to package the desktop app. The React appearance controls live in `ui/components/ui/adjustable-glass-dashboard.tsx`; the shadcn configuration maps `@/components/ui` to this folder. Tailwind styles are authored in `ui/glass.css`, and the existing audit interactions in `ui/audit.js`. The supplied room photograph is bundled for offline use.

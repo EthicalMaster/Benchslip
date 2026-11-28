@@ -23,6 +23,13 @@ with tempfile.TemporaryDirectory() as temp:
             errors = []
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.goto(url)
+            page.get_by_role("button", name="Adjust glass").click()
+            page.get_by_role("button", name="Solid", exact=True).click()
+            page.keyboard.press("Escape")
+            page.get_by_role("button", name="Use dark theme").click()
+            page.reload()
+            page.get_by_role("button", name="Use light theme").wait_for()
+            assert page.evaluate("document.documentElement.style.getPropertyValue('--opacity')") == "0.86"
             response = page.request.get(url.split("/#")[0] + "/api/history")
             assert response.status == 403
 
