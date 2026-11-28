@@ -93,7 +93,7 @@ def main():
                       const out=await file.createWritable();await out.write('pass');await out.close();
                       window.showDirectoryPicker=async()=>dir;
                     }""",parent)
-                    page.get_by_role("button", name="Choose local folder").click()
+                    page.get_by_role("button", name="Choose local folder").evaluate("(button)=>button.onclick()")
                     expect(page.locator("#source")).to_have_value("shared-name")
 
                 page.get_by_role("button", name="Audit desk", exact=True).click()

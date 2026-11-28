@@ -21,7 +21,7 @@
   }
   const ordered=async()=>(await store("getAll")).map(v=>v.report).sort((a,b)=>b.started.localeCompare(a.started));
   let state={state:"idle",stage:"Ready"}, active, worker;
-  let selection=null;
+  let selection=null, picking=false;
   const folderFiles=document.querySelector("#folderFiles"), source=document.querySelector("#source");
   const useRepo=document.querySelector("#useRepo");
   async function directoryId(handle) {
@@ -53,8 +53,11 @@
   document.querySelector("#chooseFolder").onclick=async()=>{
     if(active)return;
     if (!window.showDirectoryPicker) {folderFiles.click();return;}
+    if(picking)return;
+    picking=true;
     try {const handle=await showDirectoryPicker({mode:"read"});await selectFolder(handle.name,handle,null);}
     catch(e){if(e.name!=="AbortError")folderFiles.click();}
+    finally{picking=false;}
   };
   folderFiles.onchange=()=>{
     const files=Array.from(folderFiles.files);
@@ -114,13 +117,14 @@
     });
   }
   async function run(data,signal) {
+    const purpose=document.querySelector("#purpose").value;
     if(selection){
       const selected=selection;
       const repo="folder:"+selected.id;
-      const previous=(await ordered()).find(r=>r.project===repo && r.profile===data.profile && !r.parent)||{};
+      const previous=(await ordered()).find(r=>r.project===repo && r.profile===data.profile && (r.purpose||"general")===purpose && !r.parent)||{};
       state.stage="Reading selected folder";
       const files=await readFolder(selected,signal);
-      const result=await compute({folder:true,repo,sha:null,profile:data.profile,previous},null,signal,files);
+      const result=await compute({folder:true,repo,sha:null,profile:data.profile,previous,purpose},null,signal,files);
       result.report.project_name=selected.name;
       if(data.changedOnly && previous.snapshot===result.report.snapshot)return {state:"done",stage:"Folder is current",id:previous.id};
       await store("put",result);
@@ -129,7 +133,7 @@
     const match=/^https:\/\/github\.com\/([\w-]+)\/([\w.-]+?)\/?$/.exec(data.source.trim());
     if(!match) throw Error("Enter a public GitHub repository URL.");
     const repo=(match[1]+"/"+match[2].replace(/\.git$/,"")).toLowerCase();
-    const previous=(await ordered()).find(r=>r.project===repo && r.profile===data.profile && !r.parent)||{};
+    const previous=(await ordered()).find(r=>r.project===repo && r.profile===data.profile && (r.purpose||"general")===purpose && !r.parent)||{};
     const {sha}=await (await request("/source/"+repo+"/head",signal)).json();
     if(!/^[a-f0-9]{40}$/.test(sha)) throw Error("Invalid GitHub revision.");
     if(data.changedOnly && previous.revision===sha) return {state:"done",stage:"Repository is current",id:previous.id};
@@ -155,6 +159,7 @@
     if(path==="cancel"){active?.abort();return {};}
     if(path==="run"){
       if(active) throw Error("An audit is already running.");
+      if(picking)throw Error("Wait for folder selection to finish.");
       if(!selection)localStorage.setItem("benchslip.settings"+await account,JSON.stringify({source:data.source,profile:data.profile}));
       active=new AbortController();state={state:"running",stage:"Checking GitHub revision"};
       run(data,active.signal).then(s=>state=s).catch(e=>state={state:"error",stage:e.message}).finally(()=>active=null);

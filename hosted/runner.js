@@ -50,7 +50,7 @@ p=json.loads(params)
 if 'xml' in p:
     r=attach_keploy(p['original'], p['xml'].encode(), p['original']['snapshot'], generic=p['kind']=='junit')
 else:
-    r=audit(None if p.get('folder') else Path('/snapshot.zip').read_bytes(),p['repo'],p['sha'],p['profile'],p['previous'])
+    r=audit(None if p.get('folder') else Path('/snapshot.zip').read_bytes(),p['repo'],p['sha'],p['profile'],p['previous'],p.get('purpose','general'))
 json.dumps(present(r,p['previous']))
 `);
     self.postMessage({result:JSON.parse(result)});

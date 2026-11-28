@@ -1,4 +1,5 @@
 """Run the packaged audit engine inside the browser worker."""
+import ast
 import json
 import hashlib
 import subprocess
@@ -42,7 +43,46 @@ def folder_snapshot(root):
     return files, manifest
 
 
-def audit(archive, repo, revision, profile, previous):
+def purpose_checks(files, purpose):
+    """Find review candidates without executing project code."""
+    if purpose not in {"simplicity", "security"}:
+        return []
+    rows = []
+    for path, source in files.items():
+        if not path.endswith(".py"):
+            continue
+        try:
+            tree = ast.parse(source)
+        except (ValueError, SyntaxError, RecursionError):
+            continue
+        nodes = list(ast.walk(tree))
+        if purpose == "simplicity":
+            used = {node.id for node in nodes if isinstance(node, ast.Name)}
+            exported = {node.value for node in nodes if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+            for stmt in tree.body:
+                if not isinstance(stmt, (ast.Import, ast.ImportFrom)) or getattr(stmt, "module", "") == "__future__":
+                    continue
+                for alias in stmt.names:
+                    name = alias.asname or alias.name.split(".")[0]
+                    if name != "*" and name not in used | exported:
+                        rows.append(engine.result("Unused import review", "manual",
+                            "Check whether this import is needed for registration, side effects or public exports.",
+                            path, stmt.lineno, "unreferenced-import"))
+        else:
+            for node in nodes:
+                if isinstance(node, ast.Call) and any(kw.arg == "verify" and isinstance(kw.value, ast.Constant)
+                        and kw.value.value is False for kw in node.keywords):
+                    rows.append(engine.result("Python security review", "manual",
+                        "Inspect whether this call disables HTTPS certificate verification.",
+                        path, node.lineno, "verify-false"))
+        if len(rows) >= 500:
+            rows = rows[:500]
+            rows.append(engine.result("Coverage", "skip", "Purpose-specific review stopped at 500 candidates."))
+            break
+    return rows
+
+
+def audit(archive, repo, revision, profile, previous, purpose="general"):
     manifest = {}
     if archive is None:
         files, manifest = folder_snapshot(Path("/selected"))
@@ -66,6 +106,8 @@ def audit(archive, repo, revision, profile, previous):
             parsed = {"status": "error", "detail": "Source is not UTF-8.", "line": 0}
         row.update(check="JavaScript syntax" if ext in {".js", ".mjs", ".cjs"} else "TypeScript/JSX syntax",
                    rule="syntax", **parsed)
+    report["checks"].extend(purpose_checks(files, purpose))
+    report["purpose"] = purpose
     report["decision"] = engine.decision(report["checks"])
     before = previous.get("files", {})
     report.update(project=repo, project_name=repo, revision=revision,
