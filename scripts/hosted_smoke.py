@@ -117,6 +117,20 @@ def main():
                 choose("different")
                 other=page.evaluate(async_id)
                 assert other["project"] != first["project"] and other["previous"] is None
+                page.locator("#purpose").select_option("team")
+                page.get_by_role("button", name="Run audit").click()
+                editor = page.get_by_role("heading", name="Editor", exact=True)
+                editor.wait_for(timeout=90000)
+                expect(page.get_by_role("button", name="Agents", exact=True)).to_have_attribute("aria-pressed", "true")
+                page.evaluate("""() => {
+                    window.LanguageModel = {availability: async () => 'available', create: async () => ({
+                      clone: async () => ({prompt: async data => JSON.parse(data).agent, destroy() {}}),
+                      prompt: async data => JSON.parse(data).handoffs.map(x => x.report).join(' + '),
+                      destroy() {}
+                    })};
+                }""")
+                page.get_by_role("button", name="Generate AI correction prompt").click()
+                expect(page.get_by_text("Trace + Relay + Guard + Launch", exact=True)).to_be_visible()
                 browser.close()
         finally:
             server.shutdown()

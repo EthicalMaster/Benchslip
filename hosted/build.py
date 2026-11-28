@@ -6,13 +6,14 @@ import sys
 root = Path(__file__).resolve().parents[1]
 dest = Path(sys.argv[1])
 dest.mkdir(parents=True, exist_ok=True)
-for name in ("adapter.py", "runner.js", "bridge.js"):
+for name in ("adapter.py", "runner.js", "bridge.js", "team.js"):
     copyfile(root / "hosted" / name, dest / name)
 for name in ("app.js", "style.css"):
     copyfile(root / "app/web" / name, dest / name)
 copyfile(root / "Benchslip.pyz", dest / "Benchslip.pyz")
 page = (root / "app/web/index.html").read_text()
 page = page.replace('href="/style.css"', 'href="./style.css"').replace('src="/app.js"', 'src="./bridge.js"></script><script defer src="./app.js"')
+page = page.replace('src="./bridge.js"', 'src="./team.js"></script><script defer src="./bridge.js"')
 page = page.replace('Project folder or GitHub URL','<span id="sourceLabel">Public GitHub repository</span>').replace('C:\\Projects\\my-app or ','')
 page = page.replace('<details><summary>Engine settings','<details hidden><summary>Engine settings')
 page = page.replace('<div id="activity"', '<p id="release"></p><div id="activity"')

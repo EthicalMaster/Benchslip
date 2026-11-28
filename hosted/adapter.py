@@ -106,7 +106,13 @@ def audit(archive, repo, revision, profile, previous, purpose="general"):
             parsed = {"status": "error", "detail": "Source is not UTF-8.", "line": 0}
         row.update(check="JavaScript syntax" if ext in {".js", ".mjs", ".cjs"} else "TypeScript/JSX syntax",
                    rule="syntax", **parsed)
-    report["checks"].extend(purpose_checks(files, purpose))
+    if purpose.startswith("team:"):
+        agents = purpose[5:].split(",")
+        for agent, scope in (("Trace", "simplicity"), ("Guard", "security")):
+            if agent in agents:
+                report["checks"].extend(purpose_checks(files, scope))
+    else:
+        report["checks"].extend(purpose_checks(files, purpose))
     report["purpose"] = purpose
     report["decision"] = engine.decision(report["checks"])
     before = previous.get("files", {})

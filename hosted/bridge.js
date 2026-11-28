@@ -117,7 +117,7 @@
     });
   }
   async function run(data,signal) {
-    const purpose=document.querySelector("#purpose").value;
+    const purpose=window.benchslipTeam.purpose();
     if(selection){
       const selected=selection;
       const repo="folder:"+selected.id;
@@ -136,11 +136,20 @@
     const previous=(await ordered()).find(r=>r.project===repo && r.profile===data.profile && (r.purpose||"general")===purpose && !r.parent)||{};
     const {sha}=await (await request("/source/"+repo+"/head",signal)).json();
     if(!/^[a-f0-9]{40}$/.test(sha)) throw Error("Invalid GitHub revision.");
-    if(data.changedOnly && previous.revision===sha) return {state:"done",stage:"Repository is current",id:previous.id};
+    if(data.changedOnly && !purpose.startsWith("team:") && previous.revision===sha) return {state:"done",stage:"Repository is current",id:previous.id};
+    let pinnedCI;
+    if(data.changedOnly && previous.revision===sha && purpose.startsWith("team:")){
+      pinnedCI=await window.benchslipTeam.checks(repo,sha,signal);
+      if(JSON.stringify(pinnedCI)===JSON.stringify(previous.team_ci))return {state:"done",stage:"Source and CI are current",id:previous.id};
+    }
     state.stage="Downloading pinned source";
     const archive=await (await request("/source/"+repo+"/"+sha,signal)).arrayBuffer();
     state.stage="Checking source in browser";
-    const result=await compute({repo,sha,previous,profile:data.profile},archive,signal);
+    const [result, ci]=await Promise.all([
+      compute({repo,sha,previous,profile:data.profile,purpose},archive,signal),
+      pinnedCI || (purpose.startsWith("team:") ? window.benchslipTeam.checks(repo,sha,signal) : null)
+    ]);
+    if(ci) result.report.team_ci=ci;
     await store("put",result);
     return {state:"done",stage:"Report saved",id:result.report.id};
   }

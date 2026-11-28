@@ -98,7 +98,8 @@ async function show(id) {
     }
     switcher.dataset.selected = name;
   }
-  for (const name of ["Checks","Tests","Changes"]) {
+  const team = window.benchslipTeam && r.purpose?.startsWith("team:");
+  for (const name of ["Checks","Tests","Changes",...(team ? ["Agents"] : [])]) {
     panes[name] = node("section",undefined,"evidence-pane");
     buttons[name] = action(name, () => activate(name));
     switcher.append(buttons[name]);
@@ -200,7 +201,8 @@ async function show(id) {
     await show(imported.id); $("stage").textContent="Replay evidence saved";
   }));
   panes.Tests.append(replay);
-  const purpose=$("purpose").value;
+  if(team){window.benchslipTeam.render(panes.Agents,r,node,action,details);activate("Agents");}
+  const purpose=r.purpose || $("purpose").value;
   if(purpose==="api"){activate("Tests");replay.open=true;}
   if(purpose==="simplicity"){activate("Checks");panes.Checks.lastElementChild.open=true;}
   if(purpose==="security"){
