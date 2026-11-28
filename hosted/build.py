@@ -8,7 +8,7 @@ dest = Path(sys.argv[1])
 dest.mkdir(parents=True, exist_ok=True)
 for name in ("adapter.py", "runner.js", "bridge.js", "team.js"):
     copyfile(root / "hosted" / name, dest / name)
-for name in ("app.js", "style.css", "workbench.css"):
+for name in ("app.js", "style.css", "workbench.css", "barlow.woff", "barlow-semibold.woff", "Barlow-LICENSE.txt"):
     copyfile(root / "app/web" / name, dest / name)
 copyfile(root / "Benchslip.pyz", dest / "Benchslip.pyz")
 page = (root / "app/web/index.html").read_text()

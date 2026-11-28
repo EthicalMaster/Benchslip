@@ -163,6 +163,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         pages = {
             "/": ("index.html", "text/html"),
+            "/barlow.woff": ("barlow.woff", "font/woff"),
+            "/barlow-semibold.woff": ("barlow-semibold.woff", "font/woff"),
             "/workbench.css": ("workbench.css", "text/css"),
             "/style.css": ("style.css", "text/css"),
             "/app.js": ("app.js", "text/javascript"),

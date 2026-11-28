@@ -1,7 +1,7 @@
 // Serve only verified main-branch builds. All application assets are pinned together.
 const project="EthicalMaster/Benchslip";
-const assets={"workbench.css":"app/web/workbench.css","team.js":"hosted/team.js","index.html":"hosted/index.html","bridge.js":"hosted/bridge.js","runner.js":"hosted/runner.js","adapter.py":"hosted/adapter.py","app.js":"app/web/app.js","style.css":"app/web/style.css","Benchslip.pyz":"Benchslip.pyz"};
-const types={html:"text/html; charset=utf-8",js:"application/javascript",css:"text/css",py:"text/plain",pyz:"application/octet-stream"};
+const assets={"barlow.woff":"app/web/barlow.woff","barlow-semibold.woff":"app/web/barlow-semibold.woff","Barlow-LICENSE.txt":"app/web/Barlow-LICENSE.txt","workbench.css":"app/web/workbench.css","team.js":"hosted/team.js","index.html":"hosted/index.html","bridge.js":"hosted/bridge.js","runner.js":"hosted/runner.js","adapter.py":"hosted/adapter.py","app.js":"app/web/app.js","style.css":"app/web/style.css","Benchslip.pyz":"Benchslip.pyz"};
+const types={woff:"font/woff",txt:"text/plain",html:"text/html; charset=utf-8",js:"application/javascript",css:"text/css",py:"text/plain",pyz:"application/octet-stream"};
 const headers={"User-Agent":"Benchslip-Web","Accept":"application/vnd.github+json"};
 let version,checked=0;
 async function latest(fallback){
@@ -25,7 +25,7 @@ export function gateway(fallback){
         const sha=await latest(fallback);
         return path==="/"?new Response(null,{status:302,headers:{location:"/v/"+sha+"/","cache-control":"no-store"}}):Response.json({sha},{headers:{"cache-control":"no-store"}});
       }
-      const asset=/^\/v\/([a-f0-9]{40})\/([\w.]*)$/.exec(path);
+      const asset=/^\/v\/([a-f0-9]{40})\/([\w.-]*)$/.exec(path);
       if(asset){
         if(asset[1]!==fallback && asset[1]!==version){
           const endpoint="https://api.github.com/repos/"+project+"/actions/workflows/verify.yml/runs?branch=main&event=push&status=success&per_page=1&head_sha="+asset[1];
