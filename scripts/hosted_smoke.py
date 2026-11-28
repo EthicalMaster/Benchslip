@@ -83,6 +83,40 @@ def main():
                 page.get_by_role("heading", name="quick audit · passed").wait_for(timeout=90000)
                 page.get_by_role("button", name="History", exact=True).click()
                 expect(page.locator("#runs button")).to_have_count(2)
+                # OPFS supplies real serializable browser directory handles without an OS picker.
+                def choose(parent):
+                    page.evaluate("""async parent => {
+                      const root=await navigator.storage.getDirectory();
+                      const outer=await root.getDirectoryHandle(parent,{create:true});
+                      const dir=await outer.getDirectoryHandle('shared-name',{create:true});
+                      const file=await dir.getFileHandle('same.py',{create:true});
+                      const out=await file.createWritable();await out.write('pass');await out.close();
+                      window.showDirectoryPicker=async()=>dir;
+                    }""",parent)
+                    page.get_by_role("button", name="Choose local folder").click()
+                    expect(page.locator("#stage")).to_contain_text("linked")
+
+                page.get_by_role("button", name="Audit desk", exact=True).click()
+                async_id = """async () => {
+                  await window.benchslipHosted('run',{source:'',profile:'quick'});
+                  for(let i=0;i<600;i++){
+                    const s=await window.benchslipHosted('state');
+                    if(s.state==='error')throw Error(s.stage);
+                    if(s.state==='done')return (await window.benchslipHosted('report/'+s.id)).report;
+                    await new Promise(resolve=>setTimeout(resolve,100));
+                  }
+                  throw Error('Audit timed out');
+                }"""
+                choose("first")
+                first=page.evaluate(async_id)
+                page.reload()
+                page.get_by_role("heading", name="quick audit · passed").wait_for()
+                choose("first")
+                second=page.evaluate(async_id)
+                assert second["previous"] == first["id"]
+                choose("different")
+                other=page.evaluate(async_id)
+                assert other["project"] != first["project"] and other["previous"] is None
                 browser.close()
         finally:
             server.shutdown()

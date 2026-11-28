@@ -1,14 +1,18 @@
 "use strict";
 (() => {
   const db = new Promise((resolve,reject) => {
-    const req = indexedDB.open("benchslip-hosted",1);
-    req.onupgradeneeded = () => req.result.createObjectStore("reports",{keyPath:"report.id"});
-    req.onsuccess = () => resolve(req.result);
+    const req = indexedDB.open("benchslip-hosted",2);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains("reports")) req.result.createObjectStore("reports",{keyPath:"report.id"});
+      req.result.createObjectStore("directories",{keyPath:"id"});
+    };
+    req.onblocked = () => reject(Error("Close other Benchslip tabs and reload to update folder history."));
+    req.onsuccess = () => {req.result.onversionchange=()=>req.result.close();resolve(req.result);};
     req.onerror = () => reject(Error("Enable browser storage to save audit reports."));
   });
-  async function store(method,arg) {
-    const tx=(await db).transaction("reports",method==="put"?"readwrite":"readonly");
-    const req=tx.objectStore("reports")[method](...(arg===undefined?[]:[arg]));
+  async function store(method,arg,table="reports") {
+    const tx=(await db).transaction(table,method==="put"?"readwrite":"readonly");
+    const req=tx.objectStore(table)[method](...(arg===undefined?[]:[arg]));
     return new Promise((resolve,reject)=>{
       tx.oncomplete=()=>resolve(req.result);
       tx.onabort=tx.onerror=()=>reject(Error("Browser storage is unavailable or full."));
@@ -19,20 +23,36 @@
   let selection=null;
   const folderFiles=document.querySelector("#folderFiles"), source=document.querySelector("#source");
   const useRepo=document.querySelector("#useRepo");
-  function selectFolder(name,handle,files) {
-    selection={name,handle,files,id:crypto.randomUUID()};
+  async function directoryId(handle) {
+    const identify=async()=>{
+      const rows=await store("getAll",undefined,"directories");
+      for(const row of rows){
+        if(await handle.isSameEntry(row.handle))return row.id;
+      }
+      const id=crypto.randomUUID();
+      await store("put",{id,handle},"directories");
+      return id;
+    };
+    return navigator.locks ? navigator.locks.request("benchslip.directory",identify) : identify();
+  }
+  async function selectFolder(name,handle,files) {
+    let id=crypto.randomUUID(), remembered=false;
+    if(handle){
+      try{id=await directoryId(handle);remembered=true;}catch{/* Snapshot stays usable without persistent handles. */}
+    }
+    selection={name,handle,files,id};
     source.value=name;
     document.querySelector("#sourceLabel").textContent="Selected local folder";
     source.readOnly=true;
     useRepo.hidden=false;
     document.querySelector("#watch").disabled=!handle;
     if(!handle){document.querySelector("#watch").checked=false;document.querySelector("#watch").disabled=true;}
-    document.querySelector("#stage").textContent="Folder selected. Files are checked in this browser.";
+    document.querySelector("#stage").textContent=remembered?"Folder linked to its audit history in this browser.":"Folder selected for this session.";
   }
   document.querySelector("#chooseFolder").onclick=async()=>{
     if(active)return;
     if (!window.showDirectoryPicker) {folderFiles.click();return;}
-    try {const handle=await showDirectoryPicker({mode:"read"});selectFolder(handle.name,handle,null);}
+    try {const handle=await showDirectoryPicker({mode:"read"});await selectFolder(handle.name,handle,null);}
     catch(e){if(e.name!=="AbortError")folderFiles.click();}
   };
   folderFiles.onchange=()=>{

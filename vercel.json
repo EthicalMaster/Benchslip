@@ -1,0 +1,15 @@
+{
+  "framework": null,
+  "trailingSlash": true,
+  "buildCommand": "python3 hosted/vercel-build.py",
+  "installCommand": "",
+  "outputDirectory": "public",
+  "rewrites": [
+    {"source": "/version", "destination": "/version.json"},
+    {"source": "/source/:owner/:repo/:ref", "destination": "/api/source?owner=:owner&repo=:repo&ref=:ref"}
+  ],
+  "headers": [
+    {"source": "/", "headers": [{"key":"Cache-Control","value":"no-store"}]},
+    {"source": "/version", "headers": [{"key":"Cache-Control","value":"no-store"}]}
+  ]
+}
