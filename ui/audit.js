@@ -99,7 +99,7 @@ async function show(id) {
     switcher.dataset.selected = name;
   }
   const team = window.benchslipTeam && r.purpose?.startsWith("team:");
-  for (const name of ["Checks","Tests","Changes",...(team ? ["Agents"] : [])]) {
+  for (const name of ["Checks","Tests","Changes",...(window.benchslipTeam ? ["Agents"] : [])]) {
     panes[name] = node("section",undefined,"evidence-pane");
     buttons[name] = action(name, () => activate(name));
     switcher.append(buttons[name]);
@@ -112,7 +112,41 @@ async function show(id) {
     }));
   }
   toolbar.append(switcher,exports);
-  box.replaceChildren(headline,metrics,toolbar,...Object.values(panes));
+  const guidance = node("section", undefined, "guidance");
+  const failures = r.checks.filter(row => row.status === "fail");
+  const gaps = r.checks.filter(row => !["pass","attested","fail"].includes(row.status));
+  const failedCI = (r.team_ci?.items || []).filter(item => ["failure","timed_out","action_required","startup_failure"].includes(item.status));
+  const caseResults = cases.filter(row => ["pass","fail"].includes(row.status));
+  const verdict = failures.length ? "Correction required" : failedCI.length ? "Investigate a failed CI check"
+    : gaps.length || !caseResults.length || !r.checks.length ? "More evidence needed" : "No correction indicated by these checks";
+  guidance.append(node("h3", verdict));
+  $("snapshot-verdict").textContent = verdict;
+  guidance.append(node("p", failures.length ? "Start with the first failed check below. Re-run it after the change."
+    : failedCI.length ? "Open the failed run and inspect its first error before changing project code."
+    : gaps.length ? "No recorded check failed. Resolve the outstanding checks before deciding whether the project needs a change."
+    : !caseResults.length ? "This report has no passing or failing test cases. Run the project’s test suite for this snapshot to verify its behavior."
+    : "The recorded checks and test cases give you no reason to edit the project for this snapshot."));
+  const list = node("ol");
+  for (const row of [...failures, ...gaps].slice(0,3)) {
+    const li=node("li");
+    const where=[row.path,row.line || ""].filter(Boolean).join(":");
+    li.append(node("strong",[row.check,where].filter(Boolean).join(" · ")),node("div",row.detail));
+    const advice = row.status === "fail" ? (/syntax/i.test(row.check) ? "Inspect the syntax at or just before this location, then rerun the parser."
+      : isTest(row) ? "Reproduce the failing case and compare its expected and actual result." : "Confirm the reported behavior, fix its cause, then repeat this check.")
+      : row.status === "manual" ? "Review the evidence before editing the code."
+      : "Resolve the check’s setup or coverage issue and run it again.";
+    li.append(node("small",advice));list.append(li);
+  }
+  if(list.children.length)guidance.append(list);
+  for(const run of failedCI.slice(0,3)){
+    const link=node("a","Inspect CI run · "+run.name);
+    link.href="https://github.com/"+encodeURI(r.project)+"/runs/"+encodeURIComponent(run.id);
+    guidance.append(node("p"));
+    guidance.lastElementChild.append(link);
+  }
+  if(!caseResults.length && (gaps.length || failures.length || failedCI.length)) guidance.append(node("p","Runtime behavior remains unverified by test cases in this report."));
+  if(failures.length+gaps.length>3)guidance.append(node("small","The Checks and Tests tabs contain the full findings."));
+  box.replaceChildren(headline,guidance,metrics,toolbar,...Object.values(panes));
   let selected = null;
   const filters = new Map();
   function evidenceTable(rows) {
@@ -202,6 +236,9 @@ async function show(id) {
   }));
   panes.Tests.append(replay);
   if(team){window.benchslipTeam.render(panes.Agents,r,node,action,details);activate("Agents");}
+  else if(panes.Agents){
+    panes.Agents.append(node("h3","Agent review available"),node("p","This saved audit has no specialist reports. Choose the specialists for your next run."),action("Choose audit agents",window.benchslipTeam.configure));
+  }
   const purpose=r.purpose || $("purpose").value;
   if(purpose==="api"){activate("Tests");replay.open=true;}
   if(purpose==="simplicity"){activate("Checks");panes.Checks.lastElementChild.open=true;}

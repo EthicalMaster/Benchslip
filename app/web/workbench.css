@@ -1,0 +1,14 @@
+/* Drawing-board grid, enamel blue and copper instrument controls. */
+:root{--ink:#1d3042;--muted:#42576a;--accent:#884023;--paper:#f5f0e5;--line:#526b813d;background:#e8e2d4}
+:root[data-theme=dark]{--ink:#f0ebdf;--muted:#bcc7d0;--accent:#ffac77;--paper:#192934;--line:#adc4d34d;background:#101c25}
+body,:root[data-theme=dark] body{background-color:var(--paper);background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px);background-size:32px 32px}
+.glass{border-color:var(--line);box-shadow:0 6px 22px #101c251c;background-image:linear-gradient(120deg,color-mix(in srgb,var(--tint) 9%,transparent),transparent 60%)}
+.topbar,.surface,.dock,.panel,#report{border-radius:12px}
+.panel,#report{background:color-mix(in srgb,var(--paper) 94%,transparent)}
+.guidance{margin:16px 0;padding:12px 18px;border-inline-start:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--paper))}
+.guidance h3{font-size:1.3rem;margin:0}.guidance p,.guidance li{margin:.5rem 0}
+.guidance small{color:var(--muted)}a,i{color:var(--accent)}
+.agent-shortcut{color:var(--accent);border-color:var(--accent);margin-bottom:12px;font-weight:650}
+#setup fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:8px}
+#setup fieldset label{display:flex;align-items:center;gap:8px}#setup input[type=checkbox]{width:auto;accent-color:var(--accent)}
+.switcher{flex-wrap:wrap}.switcher:before{display:none}.switcher button[aria-pressed=true]{background:var(--accent);color:var(--paper)}

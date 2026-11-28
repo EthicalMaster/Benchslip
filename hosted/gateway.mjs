@@ -1,6 +1,6 @@
 // Serve only verified main-branch builds. All application assets are pinned together.
 const project="EthicalMaster/Benchslip";
-const assets={"index.html":"hosted/index.html","bridge.js":"hosted/bridge.js","runner.js":"hosted/runner.js","adapter.py":"hosted/adapter.py","app.js":"app/web/app.js","style.css":"app/web/style.css","Benchslip.pyz":"Benchslip.pyz"};
+const assets={"workbench.css":"app/web/workbench.css","team.js":"hosted/team.js","index.html":"hosted/index.html","bridge.js":"hosted/bridge.js","runner.js":"hosted/runner.js","adapter.py":"hosted/adapter.py","app.js":"app/web/app.js","style.css":"app/web/style.css","Benchslip.pyz":"Benchslip.pyz"};
 const types={html:"text/html; charset=utf-8",js:"application/javascript",css:"text/css",py:"text/plain",pyz:"application/octet-stream"};
 const headers={"User-Agent":"Benchslip-Web","Accept":"application/vnd.github+json"};
 let version,checked=0;

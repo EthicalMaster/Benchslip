@@ -66,6 +66,10 @@ def main():
                 page.locator("#source").fill("https://github.com/example/project")
                 page.get_by_role("button", name="Run audit").click()
                 page.get_by_role("heading", name="quick audit · blocked").wait_for(timeout=90000)
+                expect(page.get_by_role("heading", name="Correction required")).to_be_visible()
+                page.get_by_role("button", name="Agents", exact=True).click()
+                expect(page.get_by_role("heading", name="Agent review available")).to_be_visible()
+                page.get_by_role("button", name="Checks", exact=True).click()
                 assert "broken.ts" in page.locator("#report").inner_text()
                 page.get_by_text("Export", exact=True).click()
                 with page.expect_download() as download:
@@ -117,7 +121,7 @@ def main():
                 choose("different")
                 other=page.evaluate(async_id)
                 assert other["project"] != first["project"] and other["previous"] is None
-                page.locator("#purpose").select_option("team")
+                page.locator(".agent-shortcut").click()
                 page.get_by_role("button", name="Run audit").click()
                 editor = page.get_by_role("heading", name="Editor", exact=True)
                 editor.wait_for(timeout=90000)

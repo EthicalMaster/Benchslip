@@ -21,6 +21,16 @@ window.benchslipTeam = (() => {
   select.closest("label").after(group);
   group.hidden = select.value !== "team";
   select.addEventListener("change", () => { group.hidden = select.value !== "team"; });
+  function configure(){
+    select.value="team";
+    select.dispatchEvent(new Event("change"));
+    group.querySelector("input").focus();
+    group.scrollIntoView({block:"center"});
+  }
+  const shortcut=document.createElement("button");
+  shortcut.type="button"; shortcut.textContent="Choose audit agents";
+  shortcut.className="agent-shortcut"; shortcut.onclick=configure;
+  select.closest("form").before(shortcut);
   function purpose() {
     if (select.value !== "team") return select.value;
     const names = [...group.querySelectorAll(":checked")].map(input => input.value);
@@ -106,5 +116,5 @@ window.benchslipTeam = (() => {
       catch {status.textContent="Select and copy the prompt below.";}
     }),output);
   }
-  return {purpose,checks,render};
+  return {purpose,checks,render,configure};
 })();
