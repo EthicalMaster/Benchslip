@@ -200,6 +200,13 @@ async function show(id) {
     await show(imported.id); $("stage").textContent="Replay evidence saved";
   }));
   panes.Tests.append(replay);
+  const purpose=$("purpose").value;
+  if(purpose==="api"){activate("Tests");replay.open=true;}
+  if(purpose==="simplicity"){activate("Checks");panes.Checks.lastElementChild.open=true;}
+  if(purpose==="security"){
+    const security=r.checks.filter(row=>row.check==="Bandit");
+    panes.Checks.prepend(security.length?evidenceTable(security):node("p","No Bandit findings or execution evidence recorded for this audit."),node("hr"));
+  }
 }
 let busy=false, seen=null, polling=false;
 function working(value) {
@@ -256,6 +263,16 @@ $("cancel").onclick=()=>api("cancel",{}).catch(error);
 setInterval(()=>{if(busy) poll();},400);
 setInterval(()=>{if($("watch").checked && $("source").value.trim()) start(true);},60000);
 poll();
+
+$("purpose").onchange=()=>{
+  const purpose=$("purpose").value;
+  const notes={simplicity:"Opens a scoped code-review prompt after the audit. Review each candidate before removal.",
+    api:"Run the audit, then attach Keploy JUnit evidence from that revision.",
+    security:window.benchslipHosted?"Browser audits cannot run Bandit. Use the desktop scanner or inspect a security check from GitHub.":"Select an installed Bandit executable in Engine settings before running."};
+  $("purpose-note").hidden=purpose==="general";
+  $("purpose-note").textContent=notes[purpose]||"";
+  if(purpose==="security")$("profile").value="standard";
+};
 
 "use strict";(()=>{var BS=Object.create;var nm=Object.defineProperty;var RS=Object.getOwnPropertyDescriptor;var OS=Object.getOwnPropertyNames;var ES=Object.getPrototypeOf,qS=Object.prototype.hasOwnProperty;var j=(e,a,t)=>()=>{if(t)throw t[0];try{return e&&(a=e(e=0)),a}catch(l){throw t=[l],l}};var Na=(e,a)=>()=>{try{return a||e((a={exports:{}}).exports,a),a.exports}catch(t){throw a=0,t}};var kS=(e,a,t,l)=>{if(a&&typeof a=="object"||typeof a=="function")for(let u of OS(a))!qS.call(e,u)&&u!==t&&nm(e,u,{get:()=>a[u],enumerable:!(l=RS(a,u))||l.enumerable});return e};var Fa=(e,a,t)=>(t=e!=null?BS(ES(e)):{},kS(a||!e||!e.__esModule?nm(t,"default",{value:e,enumerable:!0}):t,e));var Im=Na(le=>{"use strict";/**
  * @license React

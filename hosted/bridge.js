@@ -1,7 +1,8 @@
 "use strict";
 (() => {
-  const db = new Promise((resolve,reject) => {
-    const req = indexedDB.open("benchslip-hosted",2);
+  const account=Promise.resolve(window.benchslipAccount).then(id=>id?":"+id:"");
+  const db = account.then(suffix=>new Promise((resolve,reject) => {
+    const req = indexedDB.open("benchslip-hosted"+suffix,2);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains("reports")) req.result.createObjectStore("reports",{keyPath:"report.id"});
       req.result.createObjectStore("directories",{keyPath:"id"});
@@ -9,7 +10,7 @@
     req.onblocked = () => reject(Error("Close other Benchslip tabs and reload to update folder history."));
     req.onsuccess = () => {req.result.onversionchange=()=>req.result.close();resolve(req.result);};
     req.onerror = () => reject(Error("Enable browser storage to save audit reports."));
-  });
+  }));
   async function store(method,arg,table="reports") {
     const tx=(await db).transaction(table,method==="put"?"readwrite":"readonly");
     const req=tx.objectStore(table)[method](...(arg===undefined?[]:[arg]));
@@ -140,7 +141,7 @@
     return {state:"done",stage:"Report saved",id:result.report.id};
   }
   window.benchslipHosted=async(path,data)=>{
-    if(path==="settings") return JSON.parse(localStorage.getItem("benchslip.settings")||"{}");
+    if(path==="settings") return JSON.parse(localStorage.getItem("benchslip.settings"+await account)||"{}");
     if(path==="engines") return {};
     if(path==="history") return ordered();
     if(path.startsWith("report/")) return store("get",path.slice(7));
@@ -154,7 +155,7 @@
     if(path==="cancel"){active?.abort();return {};}
     if(path==="run"){
       if(active) throw Error("An audit is already running.");
-      if(!selection)localStorage.setItem("benchslip.settings",JSON.stringify({source:data.source,profile:data.profile}));
+      if(!selection)localStorage.setItem("benchslip.settings"+await account,JSON.stringify({source:data.source,profile:data.profile}));
       active=new AbortController();state={state:"running",stage:"Checking GitHub revision"};
       run(data,active.signal).then(s=>state=s).catch(e=>state={state:"error",stage:e.message}).finally(()=>active=null);
       return {};

@@ -94,7 +94,7 @@ def main():
                       window.showDirectoryPicker=async()=>dir;
                     }""",parent)
                     page.get_by_role("button", name="Choose local folder").click()
-                    expect(page.locator("#stage")).to_contain_text("linked")
+                    expect(page.locator("#source")).to_have_value("shared-name")
 
                 page.get_by_role("button", name="Audit desk", exact=True).click()
                 async_id = """async () => {

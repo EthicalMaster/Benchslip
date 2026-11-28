@@ -200,6 +200,13 @@ async function show(id) {
     await show(imported.id); $("stage").textContent="Replay evidence saved";
   }));
   panes.Tests.append(replay);
+  const purpose=$("purpose").value;
+  if(purpose==="api"){activate("Tests");replay.open=true;}
+  if(purpose==="simplicity"){activate("Checks");panes.Checks.lastElementChild.open=true;}
+  if(purpose==="security"){
+    const security=r.checks.filter(row=>row.check==="Bandit");
+    panes.Checks.prepend(security.length?evidenceTable(security):node("p","No Bandit findings or execution evidence recorded for this audit."),node("hr"));
+  }
 }
 let busy=false, seen=null, polling=false;
 function working(value) {
@@ -256,3 +263,13 @@ $("cancel").onclick=()=>api("cancel",{}).catch(error);
 setInterval(()=>{if(busy) poll();},400);
 setInterval(()=>{if($("watch").checked && $("source").value.trim()) start(true);},60000);
 poll();
+
+$("purpose").onchange=()=>{
+  const purpose=$("purpose").value;
+  const notes={simplicity:"Opens a scoped code-review prompt after the audit. Review each candidate before removal.",
+    api:"Run the audit, then attach Keploy JUnit evidence from that revision.",
+    security:window.benchslipHosted?"Browser audits cannot run Bandit. Use the desktop scanner or inspect a security check from GitHub.":"Select an installed Bandit executable in Engine settings before running."};
+  $("purpose-note").hidden=purpose==="general";
+  $("purpose-note").textContent=notes[purpose]||"";
+  if(purpose==="security")$("profile").value="standard";
+};
